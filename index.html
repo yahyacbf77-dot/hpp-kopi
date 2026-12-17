@@ -14,11 +14,11 @@
 /* Layout: alat kerja — daftar menu di kiri, resep + hasil di kanan; tab berbeda untuk pemilik dan karyawan */
 :root{
   --bg:#f4efe8; --surface:#fffdf9; --surface-2:#ece4d9; --line:#e6dccf;
-  --fg:#3a2a1d; --muted:#7a6553;
-  --accent:#9a5b25; --accent-ink:#ffffff; --accent-soft:#f3e7da;
+  --fg:#3a2a1d; --muted:#6b5746;
+  --accent:#9a5b25; --accent-ink:#ffffff; --accent-soft:#f7eee3;
   --karamel:#9a5b25; --krem:#fff7ee;
-  --kue:#5f7a3a; --kue-soft:#e6eedb;
-  --good:#2f7a4a; --good-soft:#dcefe2; --warn:#a46a00; --warn-soft:#fbecc9; --bad:#b33a2b; --bad-soft:#f8dcd7;
+  --kue:#4f682e; --kue-soft:#e6eedb;
+  --good:#276a3f; --good-soft:#dcefe2; --warn:#805100; --warn-soft:#fbecc9; --bad:#b33a2b; --bad-soft:#f8dcd7; --status-ink:#ffffff;
   --f-display:"Cormorant Garamond", Georgia, "Times New Roman", serif;
   --f-body:"Inter", "Segoe UI", system-ui, sans-serif;
   --r:10px;
@@ -30,7 +30,7 @@
   --accent:#d9a066; --accent-ink:#1a120c; --accent-soft:#3a2a1f;
   --karamel:#7a4a22; --krem:#fff2e2;
   --kue:#9dbb6f; --kue-soft:#2b3322;
-  --good:#6cc28b; --good-soft:#1f3327; --warn:#e3b04f; --warn-soft:#3a2f17; --bad:#ef7f6f; --bad-soft:#3d221e;
+  --good:#6cc28b; --good-soft:#1f3327; --warn:#e3b04f; --warn-soft:#3a2f17; --bad:#ef7f6f; --bad-soft:#3d221e; --status-ink:#1a120c;
   color-scheme:dark;}}
 
 *{box-sizing:border-box}
@@ -45,12 +45,12 @@ h2{font-size:23px;font-weight:700}
 h3{font-family:var(--f-body);font-size:15px;font-weight:600}
 .num{font-variant-numeric:tabular-nums}
 .muted{color:var(--muted)}
-.label{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600}
+.label{font-size:13px;color:var(--muted);font-weight:600}
 .note{font-size:12px;color:var(--muted);margin:0}
 
 header.top{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:12px 16px;margin-bottom:18px}
 .who{display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:flex-end}
-.role{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
+.role{font-size:12px;font-weight:600;padding:3px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
 .role.karyawan{background:var(--kue-soft);color:var(--kue)}
 .sync{font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--surface-2);color:var(--muted)}
 .sync.good{background:var(--good-soft);color:var(--good)}
@@ -116,7 +116,7 @@ input:focus,select:focus{border-color:var(--accent);outline:none;box-shadow:0 0 
 
 .tbl-wrap{overflow-x:auto}
 table{width:100%;border-collapse:collapse}
-th{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:600;text-align:left;padding:6px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:13px;color:var(--muted);font-weight:600;text-align:left;padding:6px;border-bottom:1px solid var(--line);white-space:nowrap}
 td{padding:6px;border-bottom:1px solid var(--line);vertical-align:middle}
 td.r,th.r{text-align:right}
 tbody tr:last-child td{border-bottom:0}
@@ -164,13 +164,13 @@ dialog.dlg h2{margin:0}
 .stok-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px 14px}
 .stok-row{display:grid;grid-template-columns:minmax(0,1fr) 90px;align-items:center;gap:8px;padding:4px 0;border-bottom:1px dashed var(--line)}
 .stok-row .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.stok-row .s{font-size:11px;color:var(--muted)}
-.mbtn .stok{font-size:11px;font-weight:600;color:var(--warn)}
+.stok-row .s{font-size:12px;color:var(--muted)}
+.mbtn .stok{font-size:12px;font-weight:600;color:var(--warn)}
 .mbtn .stok.nol{color:var(--bad)}
 .habis-list{display:flex;flex-wrap:wrap;gap:6px}
 .habis-list button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 12px;cursor:pointer;font-weight:500}
 .habis-list button[aria-pressed="true"]{background:var(--bad-soft);color:var(--bad);border-color:transparent;text-decoration:line-through}
-#tabs .badge{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--bad);color:#fff;font-size:11px;font-weight:700;margin-left:4px}
+#tabs .badge{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--bad);color:var(--status-ink);font-size:12px;font-weight:700;margin-left:4px}
 .web-box{border:1px solid var(--line);border-radius:10px;padding:12px 14px}
 .web-box[open]{display:flex;flex-direction:column;gap:10px}
 .web-box>summary{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;cursor:pointer;list-style:none}
@@ -263,9 +263,9 @@ dialog.dlg h2{margin:0}
 .extra>summary{cursor:pointer;color:var(--accent);font-weight:600;font-size:13px;padding:4px 0;list-style-position:inside}
 .extra[open]{display:flex;flex-direction:column;gap:10px}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(90px + env(safe-area-inset-bottom, 0px));z-index:70;width:max-content;max-width:min(92vw, 480px);padding:12px 16px;border-radius:10px;font-weight:600;box-shadow:0 6px 24px rgba(0,0,0,.2)}
-.toast.ok{background:var(--good);color:#fff}
+.toast.ok{background:var(--good);color:var(--status-ink)}
 .toast.info{background:var(--fg);color:var(--bg)}
-.toast.err{background:var(--bad);color:#fff}
+.toast.err{background:var(--bad);color:var(--status-ink)}
 #shiftBar{padding:12px 16px}
 .shift-line{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px}
 .shift-line .info{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;min-width:0}
@@ -278,7 +278,7 @@ dialog.dlg h2{margin:0}
 .auth .brand .brand-logo{width:104px;height:104px;display:block;margin:0 auto 8px}
 @media (max-width:600px){.brand-row .brand-logo{width:44px;height:44px} h1{font-size:22px}}
 .mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
-.mgrup{grid-column:1/-1;margin:10px 0 0;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);display:flex;align-items:center;gap:10px}
+.mgrup{grid-column:1/-1;margin:10px 0 0;font-size:14px;font-weight:600;color:var(--accent);display:flex;align-items:center;gap:10px}
 .mgrup:first-child{margin-top:0}
 .mgrup::after{content:"";flex:1;height:1px;background:var(--line)}
 .mbtn{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:12px;cursor:pointer;min-height:76px;position:relative}
@@ -314,8 +314,7 @@ details.card>summary{cursor:pointer;list-style-position:inside}
 .tile{border:1px solid var(--line);border-radius:10px;padding:14px;background:var(--bg)}
 .tile .v{font-family:var(--f-display);font-size:24px;font-weight:800;margin-top:4px}
 .tile .s{font-size:12px;color:var(--muted)}
-.lap-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:20px}
-@media (max-width:420px){.lap-grid{grid-template-columns:minmax(0,1fr)}}
+.lap-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:20px}
 .lap-grid>*{min-width:0}
 .hbar{height:8px;border-radius:999px;background:var(--accent);min-width:2px}
 @media (prefers-reduced-motion: no-preference){.bar span{transition:width .25s ease}}
@@ -351,8 +350,8 @@ table.bahan tr.edit-bawah td{background:var(--accent-soft);padding:8px 10px 12px
 .back-hp{display:none}
 /* Kartu hasil HPP berwarna karamel */
 .result{background:var(--karamel);border-color:var(--karamel);color:var(--krem);
-  --fg:var(--krem); --muted:#f0d9bf; --line:rgba(255,247,238,.22); --surface:rgba(255,247,238,.12); --surface-2:rgba(0,0,0,.2);
-  --accent:#f1d3a8; --accent-soft:rgba(255,247,238,.12); --kue:#d39a5c; --tetap:#fff7ee; --bad:#ffc9bd}
+  --fg:var(--krem); --muted:#fdeedd; --line:rgba(255,247,238,.22); --surface:rgba(255,247,238,.12); --surface-2:rgba(0,0,0,.2);
+  --accent:#f1d3a8; --accent-soft:rgba(0,0,0,.16); --kue:#d39a5c; --tetap:#fff7ee; --bad:#ffc9bd}
 .result .bar span:nth-child(3){background:var(--tetap)!important}
 .result .legend i[style*="--muted"]{background:var(--tetap)!important}
 .result .chip{background:var(--krem)!important}
@@ -399,7 +398,7 @@ table.bahan tr.edit-bawah td{background:var(--accent-soft);padding:8px 10px 12px
   table.bahan tr.brow{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) 72px;
     grid-template-areas:"nama nama del" "harga isi sat" "pu pu pu";gap:8px 8px;padding:12px 0;border-bottom:1px solid var(--line)}
   table.bahan tr.brow td{display:block;width:auto!important;min-width:0!important;padding:0;border:0}
-  table.bahan tr.brow td[data-l]::before{content:attr(data-l);display:block;font-size:11px;color:var(--muted);margin-bottom:3px;text-align:left}
+  table.bahan tr.brow td[data-l]::before{content:attr(data-l);display:block;font-size:12px;color:var(--muted);margin-bottom:3px;text-align:left}
   table.bahan tr.brow td:nth-child(1){grid-area:nama}
   table.bahan tr.brow td:nth-child(1) input{font-weight:600}
   table.bahan tr.brow td:nth-child(2){grid-area:harga}
@@ -431,6 +430,96 @@ table.bahan tr.edit-bawah td{background:var(--accent-soft);padding:8px 10px 12px
   #tab-kasir{padding-bottom:80px}
   .toast{bottom:calc(150px + env(safe-area-inset-bottom, 0px))}
 }
+
+/* ====== Pesanan online: satu baris ringkas, isinya dibuka saat perlu ====== */
+#pesananPanel{padding:8px 18px;gap:0}
+#pesananPanel.baru{border-color:var(--warn);background:var(--warn-soft)}
+.psn-bar{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.psn-buka{flex:1 1 260px;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;min-height:44px;padding:4px 0;border:0;background:none;text-align:left;cursor:pointer}
+.psn-buka::after{content:"";width:8px;height:8px;margin:0 6px 4px auto;border:solid var(--muted);border-width:0 2px 2px 0;transform:rotate(45deg);flex:none}
+.psn-buka[aria-expanded="true"]::after{margin-bottom:-4px;transform:rotate(225deg)}
+.psn-buka h2{font-size:21px}
+#tokoStatus:empty{display:none}
+#pesananList>.psn:first-child,#pesananList>.note{margin-top:0!important}
+.psn-isi{display:flex;flex-direction:column;gap:12px;padding:8px 0 12px}
+#pesananPanel .psn{background:var(--surface)}
+.seg.wrap{margin:0;max-width:100%;padding:4px}
+td.num,th.r{white-space:nowrap}
+.tiles .tile.utama{background:var(--good-soft);border-color:transparent}
+.tiles .tile.utama.rugi{background:var(--bad-soft)}
+.nama-hp{display:none}
+td input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent)}
+input[type=checkbox]{accent-color:var(--accent)}
+
+/* ====== Layar sentuh: tombol cukup besar untuk jari ====== */
+@media (max-width:1100px),(pointer:coarse){
+  .btn,.btn.small{min-height:44px}
+  .btn.ghost{min-width:44px}
+  .btn.small{padding-inline:12px;font-size:13px}
+  .seg button,nav.tabs button{min-height:44px}
+  input[type=text],input[type=number],input[type=email],input[type=password],input[type=date],input[type=month],select{min-height:44px}
+  .qty button{width:44px;height:44px;font-size:18px}
+  .qty b{min-width:24px}
+  .citem{grid-template-columns:auto minmax(0,1fr);row-gap:6px}
+  .citem>div:first-child{grid-column:1/-1}
+  .citem>b{justify-self:end}
+  .habis-list button,.pilih-cepat button{min-height:44px}
+  .extra>summary,details.card>summary{min-height:44px;padding-block:12px}
+  .siaga label,.cek,label:has(>#lHanyaBatal){min-height:44px}
+  .shift-line .link,.kas-row .link{min-height:44px;padding-inline:4px}
+  .shift-line .link{margin-block:-10px}
+}
+
+/* ====== HP: kepala halaman ringkas, tabel transaksi jadi kartu ====== */
+@media (max-width:699px){
+  header.top{flex-wrap:nowrap;gap:8px}
+  header.top .brand-row{gap:8px;min-width:0}
+  header.top .brand-row>div{min-width:0}
+  header.top .brand-logo{width:40px;height:40px}
+  header.top h1{font-size:20px;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  header.top .note.nama-hp{display:block;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  header.top .who{flex:none;flex-wrap:nowrap}
+  header.top .who .role,header.top .who .nama-lebar{display:none}
+  header.top .sync{max-width:92px;line-height:1.2;text-align:center}
+  header.top .sync.good{font-size:0}
+  header.top .sync.good::before{content:"✓";font-size:15px}
+  #tab-kasir>div{gap:12px!important}
+  #shiftBar{padding:6px 14px 10px}
+  #shiftBar .shift-form{flex-wrap:wrap}
+  #pesananPanel{padding:4px 14px}
+  #kFilter{min-width:0!important}
+  #kFilter button{padding-inline:12px}
+  .kasir .card{padding:14px}
+  #kSaluranBox>span{display:none}
+  .field input,.field select{font-size:16px}
+  .tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .tiles .tile{padding:12px}
+  .tiles .tile .v{font-size:21px}
+  .tiles .tile.utama{grid-column:1/-1}
+  .tiles .tile.utama .v{font-size:30px}
+  .tabel-hari th:nth-child(5),.tabel-hari td:nth-child(5):not([colspan]){display:none}
+  table.kartu-hp thead{display:none}
+  table.kartu-hp,table.kartu-hp tbody{display:block}
+  table.kartu-hp tr{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;padding:10px 0;border-bottom:1px solid var(--line)}
+  table.kartu-hp tr:last-child{border-bottom:0}
+  table.kartu-hp td{display:block;padding:0;border:0}
+  table.kartu-hp td[colspan]{flex:1 1 100%}
+  table.kartu-hp td.k-rinci{order:3;flex:1 1 100%;overflow-wrap:anywhere}
+  table.kartu-hp td.k-waktu{order:1;flex:1 1 auto;color:var(--muted)}
+  table.kartu-hp td.k-total{order:2;font-weight:600;font-size:16px}
+  table.kartu-hp td.k-info{order:4;font-size:13px;color:var(--muted)}
+  table.kartu-hp td.k-laba{order:5;font-size:13px;color:var(--muted)}
+  table.kartu-hp td.k-laba::before{content:"Laba kotor "}
+  table.kartu-hp td.k-aksi{order:6;margin-left:auto}
+  table.daftar-hp thead{display:none}
+  table.daftar-hp,table.daftar-hp tbody,table.daftar-hp tr{display:block}
+  table.daftar-hp tr{padding:10px 0;border-bottom:1px solid var(--line)}
+  table.daftar-hp tr:last-child{border-bottom:0}
+  table.daftar-hp td{display:flex;justify-content:space-between;gap:12px;padding:3px 0;border:0}
+  table.daftar-hp td[data-l]::before{content:attr(data-l);color:var(--muted);font-weight:400}
+}
+/* Mode gelap: logo bergaris cokelat tua butuh alas terang supaya terlihat */
+@media (prefers-color-scheme: dark){.brand-logo{background:var(--krem);border-radius:50%;padding:3px}}
 </style>
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
@@ -498,11 +587,11 @@ table.bahan tr.edit-bawah td{background:var(--accent-soft);padding:8px 10px 12px
     <header class="top">
       <div class="brand-row">
         <img src="logo.webp" alt="" class="brand-logo">
-        <div><h1>YA Coffee &amp; Cake</h1><p class="note">Kasir &amp; hitung HPP</p></div>
+        <div><h1>YA Coffee &amp; Cake</h1><p class="note">Kasir &amp; hitung HPP</p><p class="note nama-hp" id="meNamaHp"></p></div>
       </div>
       <div class="who">
         <span id="syncStatus" class="sync" role="status" hidden></span>
-        <span><b id="meNama"></b></span>
+        <span class="nama-lebar"><b id="meNama"></b></span>
         <span id="meRole" class="role"></span>
         <button class="btn primary" type="button" id="pasangApp" hidden>Instal aplikasi</button>
         <button class="btn" type="button" data-logout>Keluar</button>
@@ -588,18 +677,21 @@ table.bahan tr.edit-bawah td{background:var(--accent-soft);padding:8px 10px 12px
         <div class="panel card" id="shiftBar"><p class="note">Memuat status kasir…</p></div>
         <div class="panel card" id="kAntrian" hidden></div>
         <div class="panel card" id="pesananPanel" hidden>
-          <div class="sub">
-            <div><h2>Pesanan online <span class="chip warn" id="pesananJml" hidden></span></h2>
-              <p class="note">Dari web menu pelanggan. Terima dulu, buat dekat jam ambil, lalu <b>Bayar di kasir</b> saat pelanggan datang.</p></div>
-            <div class="toko-ctl" id="tokoCtl"></div>
-          </div>
-          <div class="siaga" id="siagaBaris">
-            <button class="btn small" type="button" id="bunyiAktif" hidden>🔔 Aktifkan bunyi</button>
+          <div class="psn-bar">
+            <button class="psn-buka" type="button" id="psnBuka" aria-expanded="false" aria-controls="psnIsi">
+              <h2>Pesanan online</h2><span class="chip warn" id="pesananJml" hidden></span><span class="chip neutral" id="pesananProses" hidden></span><span class="chip bad" id="pesananLewatJml" hidden></span><span id="tokoStatus"></span>
+            </button>
+            <button class="btn small" type="button" id="bunyiAktif" hidden>Aktifkan bunyi</button>
             <button class="btn small" type="button" id="bunyiDiam" hidden>Diamkan bunyi</button>
+          </div>
+          <div class="psn-isi" id="psnIsi" hidden>
+          <div id="pesananList"></div>
+          <p class="msg err" id="pesananLewat" hidden></p>
+          <p class="note">Dari web menu pelanggan. Terima dulu, buat dekat jam ambil, lalu <b>Bayar di kasir</b> saat pelanggan datang.</p>
+          <div class="siaga" id="siagaBaris">
+            <div class="toko-ctl" id="tokoCtl"></div>
             <label id="layarLabel" hidden><input type="checkbox" id="layarNyala"> Layar tetap menyala di tab Kasir</label>
           </div>
-          <p class="msg err" id="pesananLewat" hidden></p>
-          <div id="pesananList"></div>
           <details class="extra" id="stokBox">
             <summary>Stok terbatas (kue, menu spesial)</summary>
             <p class="note">Isi jumlah yang tersedia, misalnya 12 roti. Setiap penjualan di kasir mengurangi stok otomatis. Kalau sisanya 0, menu itu “Habis” di web dan di kasir. Kosongkan = tidak dibatasi.</p>
@@ -610,6 +702,7 @@ table.bahan tr.edit-bawah td{background:var(--accent-soft);padding:8px 10px 12px
             <p class="note">Untuk menu tanpa stok (mis. kopi): ketuk yang habis. Di web menu tampil “Habis hari ini” dan tidak bisa dipesan. Besok otomatis tersedia lagi.</p>
             <div class="habis-list" id="habisList"></div>
           </details>
+          </div>
         </div>
         <div class="kasir">
           <div class="panel card">
@@ -665,7 +758,7 @@ table.bahan tr.edit-bawah td{background:var(--accent-soft);padding:8px 10px 12px
           <div class="sub"><h2>Penjualan saya hari ini</h2><button class="btn" type="button" id="kReload">Muat ulang</button></div>
           <div class="stats" id="sayaStats"></div>
           <div class="tbl-wrap">
-            <table>
+            <table class="kartu-hp">
               <thead><tr><th>Jam</th><th>Rincian</th><th>Saluran</th><th>Bayar</th><th class="r">Total</th><th></th></tr></thead>
               <tbody id="sayaBody"></tbody>
             </table>
@@ -755,7 +848,7 @@ table.bahan tr.edit-bawah td{background:var(--accent-soft);padding:8px 10px 12px
           <p class="note">Omzet = total dibayar pembeli (setelah diskon). Laba kotor = omzet − potongan aplikasi − HPP barang terjual (HPP dicatat saat transaksi). Laba bersih = laba kotor − biaya operasional di tab Biaya.</p>
         </div>
         <div class="lap-grid">
-          <div class="panel card"><h2>Per hari</h2><div class="tbl-wrap"><table><thead><tr><th>Tanggal</th><th class="r">Transaksi</th><th class="r">Omzet</th><th class="r">Laba kotor</th><th style="width:30%"></th></tr></thead><tbody id="lHari"></tbody></table></div></div>
+          <div class="panel card"><h2>Per hari</h2><div class="tbl-wrap"><table class="tabel-hari"><thead><tr><th>Tanggal</th><th class="r">Transaksi</th><th class="r">Omzet</th><th class="r">Laba kotor</th><th style="width:30%"></th></tr></thead><tbody id="lHari"></tbody></table></div></div>
           <div class="panel card"><h2>Menu terlaris</h2><div class="tbl-wrap"><table><thead><tr><th>Menu</th><th class="r">Terjual</th><th class="r">Omzet</th><th class="r">Laba kotor</th></tr></thead><tbody id="lMenu"></tbody></table></div></div>
           <div class="panel card"><h2>Per karyawan</h2><div class="tbl-wrap"><table><thead><tr><th>Nama</th><th class="r">Transaksi</th><th class="r">Omzet</th><th class="r">Diskon diberikan</th></tr></thead><tbody id="lKaryawan"></tbody></table></div></div>
           <div class="panel card"><h2>Per saluran</h2><p class="note">Laba kotor sudah dikurangi potongan aplikasi.</p><div class="tbl-wrap"><table><thead><tr><th>Saluran</th><th class="r">Transaksi</th><th class="r">Omzet</th><th class="r">Potongan</th><th class="r">Laba kotor</th></tr></thead><tbody id="lSaluran"></tbody></table></div></div>
@@ -779,7 +872,7 @@ table.bahan tr.edit-bawah td{background:var(--accent-soft);padding:8px 10px 12px
         <div class="panel card">
           <h2>Buka / tutup kasir</h2>
           <p class="note">Selisih = uang fisik − (modal awal + penjualan tunai + kas masuk − kas keluar). Minus berarti uang di laci kurang.</p>
-          <div class="tbl-wrap"><table><thead><tr><th>Karyawan</th><th>Dibuka</th><th>Ditutup</th><th class="r">Modal</th><th class="r">Tunai tercatat</th><th class="r">Kas masuk</th><th class="r">Kas keluar</th><th class="r">Seharusnya</th><th class="r">Uang fisik</th><th class="r">Selisih</th></tr></thead><tbody id="lShift"></tbody></table></div>
+          <div class="tbl-wrap"><table class="daftar-hp"><thead><tr><th>Karyawan</th><th>Dibuka</th><th>Ditutup</th><th class="r">Modal</th><th class="r">Tunai tercatat</th><th class="r">Kas masuk</th><th class="r">Kas keluar</th><th class="r">Seharusnya</th><th class="r">Uang fisik</th><th class="r">Selisih</th></tr></thead><tbody id="lShift"></tbody></table></div>
         </div>
         <div class="panel card" id="lKasPanel" hidden>
           <h2>Kas keluar / masuk</h2>
@@ -789,7 +882,7 @@ table.bahan tr.edit-bawah td{background:var(--accent-soft);padding:8px 10px 12px
         <div class="panel card">
           <div class="sub"><h2>Daftar transaksi</h2><label class="note" style="display:inline-flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="lHanyaBatal"> Hanya yang dibatalkan</label></div>
           <p class="note" id="lBatalInfo"></p>
-          <div class="tbl-wrap"><table><thead><tr><th>Waktu</th><th>Oleh</th><th>Rincian</th><th>Saluran</th><th>Bayar</th><th class="r">Total</th><th class="r">Laba kotor</th><th></th></tr></thead><tbody id="lTrx"></tbody></table></div>
+          <div class="tbl-wrap"><table class="kartu-hp"><thead><tr><th>Waktu</th><th>Oleh</th><th>Rincian</th><th>Saluran</th><th>Bayar</th><th class="r">Total</th><th class="r">Laba kotor</th><th></th></tr></thead><tbody id="lTrx"></tbody></table></div>
         </div>
       </div>
     </section>
@@ -1414,7 +1507,7 @@ async function boot(session, lokal){
   }
   lsSet('hpp-profil', data);
   me = data;
-  $('meNama').textContent = me.nama || session.user.email;
+  $('meNama').textContent = $('meNamaHp').textContent = me.nama || session.user.email;
   $('meRole').textContent = me.role === 'owner' ? 'Pemilik' : 'Karyawan';
   $('meRole').className = 'role ' + me.role;
   $('syncStatus').hidden = true;
@@ -2310,7 +2403,7 @@ function renderCart(){
   $('kSimpan').disabled = !c.items.length;
   const n = c.items.reduce((a,x) => a + x.q, 0);
   $('cartBar').hidden = !n; $('cbCount').textContent = n + ' item'; $('cbTotal').textContent = rp(c.total);
-  if(!n) bukaSheet(false);
+  if(!n){ bukaSheet(false); aturPanelPesanan(); }
   updateKembali(c.total);
 }
 function bukaSheet(on){ document.body.classList.toggle('cart-open', !!on); $('sheetBg').hidden = !on; }
@@ -2508,6 +2601,7 @@ async function loadPesanan(){
   if(p.error){ if(/pesanan|relation|schema cache|does not exist/i.test(p.error.message || '')){ pesananReady = false; $('pesananPanel').hidden = true; } return; }
   pesanan = p.data || []; tokoStatus = t.data || null;
   const lewat = lw && !lw.error && lw.data || [];
+  $('pesananLewatJml').hidden = !lewat.length; $('pesananLewatJml').textContent = lewat.length + ' tidak terjawab';
   msg($('pesananLewat'), 'err', lewat.length ? `Tidak sempat dijawab hari ini (dibatalkan otomatis): ${lewat.map(x => `${x.kode} ${x.nama} ${jam(x.created_at)}`).join(', ')}` : '');
   if(!st.error){ const lama = JSON.stringify([...stokMap]); stokMap = new Map((st.data || []).map(x => [x.kunci, x.sisa])); if(lama !== JSON.stringify([...stokMap]) && currentTab === 'kasir') renderGrid(); }
   habisSet = new Set((h.data || []).filter(x => x.tanggal === hariIni()).map(x => x.kunci));
@@ -2519,17 +2613,34 @@ async function loadPesanan(){
 function mulaiPollingPesanan(){ clearInterval(pesananTimer); pollPesanan(); pesananTimer = setInterval(pollPesanan, 15000); }
 // Internet lambat: jangan menumpuk pemeriksaan
 async function pollPesanan(){ if(pollPesanan.jalan) return; pollPesanan.jalan = true; try { await loadPesanan(); } catch(e){} finally { pollPesanan.jalan = false; } }
+/* Panel terbuka sendiri saat ada pesanan baru, tertutup lagi setelah semua dijawab, supaya menu jualan tetap di atas.
+   Kalau keranjang sedang terisi, panel menunggu dulu: menu tidak boleh bergeser saat kasir sedang mengetuk. */
+let psnOtomatis = false, psnDilihat = new Set();   // psnDilihat: pesanan yang sudah pernah membuka panel
+function bukaPanelPesanan(on){ $('psnIsi').hidden = !on; $('psnBuka').setAttribute('aria-expanded', String(!!on)); }
+function aturPanelPesanan(){
+  const tunggu = pesanan.filter(x => x.status === 'menunggu'), terbuka = !$('psnIsi').hidden;
+  if(tunggu.some(x => !psnDilihat.has(x.id))){
+    if(!terbuka && cart.size) return;
+    tunggu.forEach(x => psnDilihat.add(x.id));
+    if(!terbuka){ psnOtomatis = true; bukaPanelPesanan(true); }
+  } else if(!tunggu.length && psnOtomatis){ psnOtomatis = false; bukaPanelPesanan(false); }
+}
+$('psnBuka').addEventListener('click', () => { psnOtomatis = false; pesanan.forEach(x => psnDilihat.add(x.id)); bukaPanelPesanan($('psnIsi').hidden); });
 function renderPesanan(){
   $('pesananPanel').hidden = !pesananReady;
   renderSiaga();
   const menunggu = pesanan.filter(x => x.status === 'menunggu').length;
   const jml = $('pesananJml'); jml.hidden = !menunggu; jml.textContent = menunggu + ' baru';
+  const proses = pesanan.length - menunggu; $('pesananProses').hidden = !proses; $('pesananProses').textContent = proses + ' diproses';
+  $('pesananPanel').classList.toggle('baru', !!menunggu);
+  aturPanelPesanan();
   const tab = document.querySelector('#tabs [data-tab="kasir"] .lbl');
   if(tab){ let b = tab.querySelector('.badge'); if(menunggu){ if(!b){ b = document.createElement('span'); b.className = 'badge'; tab.appendChild(b); } b.textContent = menunggu; } else if(b) b.remove(); }
   // Status toko
   const s = tokoStatus || {}, ist = s.istirahat_sampai && new Date(s.istirahat_sampai) > new Date();
   const ket = s.tutup_sementara ? '<span class="chip bad">Kedai tutup sementara</span>' : !s.pesan_online ? '<span class="chip bad">Pesan online mati</span>'
     : ist ? `<span class="chip warn">Istirahat sampai ${jam(s.istirahat_sampai)}</span>` : '<span class="chip good">Pesan online buka</span>';
+  $('tokoStatus').innerHTML = s.tutup_sementara || !s.pesan_online || ist ? ket : '';   // keadaan biasa tidak perlu disebut di baris ringkas
   $('tokoCtl').innerHTML = ket + (s.tutup_sementara || !s.pesan_online || ist
     ? `<button class="btn small" type="button" data-toko="buka">Buka lagi</button>`
     : `<button class="btn small" type="button" data-toko="istirahat">Istirahat 15 menit</button><button class="btn small" type="button" data-toko="matikan">Matikan pesan online</button>`);
@@ -2620,6 +2731,7 @@ $('pesananPanel').addEventListener('click', async e => {
     kSaluran = ta.id; renderSaluran();
     $('kCatatan').value = `Online ${x.kode} · ${x.nama}`; $('kExtra').open = true;
     pesananAktif = {id: x.id, kode: x.kode};
+    psnOtomatis = false; bukaPanelPesanan(false);
     renderGrid(); renderCart(); bukaSheet(true);
     msg($('kMsg'), hilang.length ? 'err' : 'info', hilang.length ? `Menu tidak ada di kasir: ${hilang.join(', ')}. Periksa lagi sebelum simpan.` : `Pesanan ${x.kode} dimasukkan ke keranjang. Periksa, pilih cara bayar, lalu Simpan.`);
     if(window.matchMedia('(min-width:700px)').matches) $('cartList').scrollIntoView({block:'center', behavior:'smooth'});
@@ -2713,8 +2825,8 @@ async function loadSaya(){
   $('sayaStats').innerHTML = `<div class="stat"><b class="num">${ok.length}</b><span>transaksi</span></div><div class="stat"><b class="num">${rp(sum(ok))}</b><span>total</span></div>` +
     per.map(x => `<div class="stat"><b class="num">${rp(sum(x.rows))}</b><span>${x.mt} (${x.rows.length})</span></div>`).join('');
   $('sayaBody').innerHTML = data.length ? data.map(r => `<tr class="${r.batal?'void':''}">
-      <td class="num">${jam(r.waktu)}</td><td>${esc(r.rincian || '')}${+r.diskon ? `<div class="note">diskon ${rp(r.diskon)}</div>` : ''}</td><td>${esc(r.saluran || '')}</td><td>${r.metode}</td><td class="r num">${rp(r.total)}</td>
-      <td style="text-align:right">${r.batal ? tandaBatal(r) : `<button class="btn small" type="button" data-batal-trx="${r.id}" data-batal-ket="${esc((r.rincian || '') + ' · ' + rp(r.total))}">Batalkan</button>`}</td></tr>`).join('')
+      <td class="num k-waktu">${jam(r.waktu)}</td><td class="k-rinci">${esc(r.rincian || '')}${+r.diskon ? `<div class="note">diskon ${rp(r.diskon)}</div>` : ''}</td><td class="k-info">${esc(r.saluran || '')}</td><td class="k-info">${r.metode}</td><td class="r num k-total">${rp(r.total)}</td>
+      <td class="k-aksi" style="text-align:right">${r.batal ? tandaBatal(r) : `<button class="btn small" type="button" data-batal-trx="${r.id}" data-batal-ket="${esc((r.rincian || '') + ' · ' + rp(r.total))}">Batalkan</button>`}</td></tr>`).join('')
     : `<tr><td colspan="6" class="empty">Belum ada transaksi hari ini.</td></tr>`;
 }
 const tandaBatal = r => `<span class="chip bad" style="text-decoration:none">Batal</span>${r.alasan_batal ? `<div class="note" style="max-width:200px;margin-left:auto">${esc(r.alasan_batal)}${r.dibatalkan_nama ? ' · oleh ' + esc(r.dibatalkan_nama) : ''}</div>` : ''}`;
@@ -2899,15 +3011,15 @@ function renderLaporan(trx, by, sh, dari, sampai){
   const omzet = S(ok, t => t.total), hpp = S(ok, t => t.total_hpp), komisi = S(ok, t => t.komisi || 0), diskon = S(ok, t => t.diskon || 0);
   const labaT = t => +t.total - +(t.komisi || 0) - +t.total_hpp;
   const kotor = omzet - komisi - hpp, biaya = S(by, b => b.nilai), bersih = kotor - biaya;
-  const tile = (l, v, s, col) => `<div class="tile"><div class="label">${l}</div><div class="v num" ${col?`style="color:${col}"`:''}>${v}</div><div class="s">${s}</div></div>`;
+  const tile = (l, v, s, col, utama) => `<div class="tile${utama || ''}"><div class="label">${l}</div><div class="v num" ${col?`style="color:${col}"`:''}>${v}</div><div class="s">${s}</div></div>`;
   $('lTiles').innerHTML =
+    tile('Laba bersih', rp(bersih), dari === sampai ? tgl(dari) : `${tgl(dari)} – ${tgl(sampai)}`, bersih < 0 ? 'var(--bad)' : 'var(--good)', bersih < 0 ? ' utama rugi' : ' utama') +
     tile('Omzet', rp(omzet), `${ok.length} transaksi · rata-rata ${rp(ok.length ? omzet/ok.length : 0)}`) +
+    tile('Laba kotor', rp(kotor), omzet ? 'margin ' + pct(kotor/omzet) : '–', kotor < 0 ? 'var(--bad)' : '') +
     tile('Diskon diberikan', rp(diskon), 'sudah dikurangkan dari omzet') +
     tile('Potongan aplikasi', rp(komisi), 'komisi GoFood / Grab / Shopee') +
     tile('HPP terjual', rp(hpp), omzet ? pct(hpp/omzet) + ' dari omzet' : '–') +
-    tile('Laba kotor', rp(kotor), omzet ? 'margin ' + pct(kotor/omzet) : '–', kotor < 0 ? 'var(--bad)' : '') +
-    tile('Biaya operasional', rp(biaya), 'dari tab Biaya') +
-    tile('Laba bersih', rp(bersih), dari === sampai ? tgl(dari) : `${tgl(dari)} – ${tgl(sampai)}`, bersih < 0 ? 'var(--bad)' : 'var(--good)');
+    tile('Biaya operasional', rp(biaya), 'dari tab Biaya');
 
   const grp = (arr, key) => { const m = new Map(); arr.forEach(x => { const k = key(x); if(!m.has(k)) m.set(k, []); m.get(k).push(x); }); return m; };
   const hari = [...grp(ok, t => t.tanggal).entries()].sort((a,b) => a[0] < b[0] ? 1 : -1).map(([d, ts]) => ({d, n: ts.length, o: S(ts, t => t.total), k: S(ts, labaT)}));
@@ -2936,6 +3048,10 @@ function renderLaporan(trx, by, sh, dari, sampai){
         <td class="r num" style="font-weight:600;color:${sel == null ? 'inherit' : sel === 0 ? 'var(--good)' : sel > 0 ? 'var(--warn)' : 'var(--bad)'}">${sel == null ? '–' : sel === 0 ? 'Pas' : (sel > 0 ? '+' : '−') + rp(Math.abs(sel))}</td></tr>`; }).join('')
     : `<tr><td colspan="10" class="empty">Belum ada buka/tutup kasir di periode ini.</td></tr>`;
 
+  // HP: tiap baris jadi daftar "judul kolom: isi"
+  const judul = [...$('lShift').closest('table').querySelectorAll('th')].map(x => x.textContent);
+  $('lShift').querySelectorAll('td:not([colspan])').forEach(td => { td.dataset.l = judul[td.cellIndex]; });
+
   trxTerakhir = trx; renderTrx();
 }
 let trxTerakhir = [];
@@ -2947,10 +3063,10 @@ function renderTrx(){
   $('lBatalInfo').textContent = bt.length ? `${bt.length} transaksi dibatalkan · ${rp(S(bt, t => t.total))} · transaksi milik: ${[...perOrang].map(([n, q]) => `${n} ${q}×`).join(', ')}` : 'Tidak ada transaksi yang dibatalkan di periode ini.';
   const hanya = $('lHanyaBatal').checked, trx = hanya ? bt : trxTerakhir, show = trx.slice(0, 300);
   $('lTrx').innerHTML = show.length ? show.map(t => `<tr class="${t.batal?'void':''}">
-      <td style="white-space:nowrap">${tgl(t.tanggal)} ${jam(t.waktu)}</td><td>${esc((t.profiles && t.profiles.nama) || '–')}</td>
-      <td>${esc((t.penjualan_item || []).map(i => i.qty + '× ' + i.nama).join(', '))}${+t.diskon ? `<div class="note">diskon ${rp(t.diskon)}</div>` : ''}${t.catatan ? `<div class="note">${esc(t.catatan)}</div>` : ''}</td>
-      <td>${esc(t.saluran || '')}</td><td>${t.metode}</td><td class="r num">${rp(t.total)}</td><td class="r num">${rp(labaT(t))}</td>
-      <td style="text-align:right">${t.batal ? tandaBatal(t) : `<button class="btn small" type="button" data-batal-trx="${t.id}" data-batal-ket="${esc((t.penjualan_item || []).map(i => i.qty + '× ' + i.nama).join(', ') + ' · ' + rp(t.total))}">Batalkan</button>`}</td></tr>`).join('')
+      <td class="k-waktu" style="white-space:nowrap">${tgl(t.tanggal)} ${jam(t.waktu)}</td><td class="k-info">${esc((t.profiles && t.profiles.nama) || '–')}</td>
+      <td class="k-rinci">${esc((t.penjualan_item || []).map(i => i.qty + '× ' + i.nama).join(', '))}${+t.diskon ? `<div class="note">diskon ${rp(t.diskon)}</div>` : ''}${t.catatan ? `<div class="note">${esc(t.catatan)}</div>` : ''}</td>
+      <td class="k-info">${esc(t.saluran || '')}</td><td class="k-info">${t.metode}</td><td class="r num k-total">${rp(t.total)}</td><td class="r num k-laba">${rp(labaT(t))}</td>
+      <td class="k-aksi" style="text-align:right">${t.batal ? tandaBatal(t) : `<button class="btn small" type="button" data-batal-trx="${t.id}" data-batal-ket="${esc((t.penjualan_item || []).map(i => i.qty + '× ' + i.nama).join(', ') + ' · ' + rp(t.total))}">Batalkan</button>`}</td></tr>`).join('')
     + (trx.length > 300 ? `<tr><td colspan="8" class="note">Menampilkan 300 transaksi terbaru dari ${trx.length}.</td></tr>` : '')
     : `<tr><td colspan="8" class="empty">${hanya ? 'Tidak ada transaksi yang dibatalkan.' : 'Belum ada transaksi di periode ini.'}</td></tr>`;
 }
