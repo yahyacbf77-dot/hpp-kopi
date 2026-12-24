@@ -266,7 +266,7 @@ dialog.dlg h2{margin:0}
   .cartbar span{font-family:var(--f-display);font-size:20px;font-weight:800}
   .cartbar .btn{padding:13px 16px;font-size:15px}
   .sheet-bg:not([hidden]){position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:58}
-  #tab-kasir{padding-bottom:84px}
+  #tab-kasir,#tab-kelontong{padding-bottom:84px}
   .mgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .mbtn{min-height:84px}
 }
@@ -438,7 +438,7 @@ table.bahan tr.edit-bawah td{background:var(--accent-soft);padding:8px 10px 12px
   .result{position:static}
   /* Kasir & notifikasi naik di atas menu bawah */
   .cartbar{bottom:calc(64px + env(safe-area-inset-bottom, 0px));padding-bottom:10px}
-  #tab-kasir{padding-bottom:80px}
+  #tab-kasir,#tab-kelontong{padding-bottom:80px}
   .toast{bottom:calc(150px + env(safe-area-inset-bottom, 0px))}
 }
 
@@ -494,7 +494,7 @@ input[type=checkbox]{accent-color:var(--accent)}
   header.top .sync{max-width:92px;line-height:1.2;text-align:center}
   header.top .sync.good{font-size:0}
   header.top .sync.good::before{content:"✓";font-size:15px}
-  #tab-kasir>div{gap:12px!important}
+  #tab-kasir>div,#tab-kelontong>div{gap:12px!important}
   #shiftBar{padding:6px 14px 10px}
   #shiftBar .shift-form{flex-wrap:wrap}
   #pesananPanel{padding:4px 14px}
@@ -586,6 +586,23 @@ body.cart-open .toast{bottom:auto;top:calc(10px + env(safe-area-inset-top, 0px))
 .cari{display:block;margin:2px 0 4px}
 .cari input{width:100%;font-size:16px;padding:10px 12px;min-height:44px}
 .mbtn{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.mbtn.kl{border-left:4px solid var(--muted)}
+/* Kelontong */
+.kl-aksi{display:flex;flex-wrap:wrap;gap:8px}
+.kl-dua{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.kl-tempel{width:100%;min-height:150px;resize:vertical;background:var(--surface);border:1px solid var(--line);border-radius:7px;padding:10px;font-size:16px;line-height:1.5}
+.kl-tempel:focus{border-color:var(--accent);outline:none;box-shadow:0 0 0 3px var(--accent-soft)}
+.kl-lihat{max-height:200px;overflow:auto;border:1px solid var(--line);border-radius:8px}
+.kl-lihat td,.kl-lihat th{font-size:12px;padding:5px 8px}
+.kl-lihat td:not(:first-child){white-space:nowrap}
+@media (max-width:699px){
+  #klAtur tr.brow td:nth-child(-n+4){text-align:left}
+  .lap-grid table{font-size:13px}
+  .lap-grid th,.lap-grid td{padding:6px 4px}
+  .lap-grid th{font-size:12px}
+}
+.kl-lihat td:first-child{min-width:130px}
+dialog.dlg.lebar{width:min(620px,calc(100vw - 24px))}
 .mbtn .foto{display:block;width:calc(100% + 24px);max-width:none;height:72px;margin:-12px -12px 4px;object-fit:cover;border-radius:9px 9px 0 0;background:var(--surface-2)}
 .opsi-jml{display:flex;align-items:center;gap:12px}
 .opsi-jml .btn{width:44px;height:44px;padding:0;font-size:20px}
@@ -778,7 +795,7 @@ body.cart-open .toast{bottom:auto;top:calc(10px + env(safe-area-inset-top, 0px))
           </details>
           </div>
         </div>
-        <div class="kasir">
+        <div class="kasir" id="kasirGrid">
           <div class="panel card">
             <div class="sub">
               <h2>Pilih menu</h2>
@@ -900,6 +917,65 @@ body.cart-open .toast{bottom:auto;top:calc(10px + env(safe-area-inset-top, 0px))
       </div>
     </section>
 
+    <!-- BERSAMA: Kelontong. Keranjang (cartPanel dkk.) dipindah ke tab ini saat dibuka, lihat pindahKeranjang() -->
+    <section id="tab-kelontong" hidden>
+      <div style="display:flex;flex-direction:column;gap:20px">
+        <p class="msg info" id="klShift" hidden>Kasir belum dibuka. Buka dulu di tab <button class="link" type="button" id="klKeKasir">Kasir</button> supaya uang di laci ikut terhitung.</p>
+        <div class="kasir" id="klKasir">
+          <div class="panel card">
+            <div class="sub">
+              <h2>Kelontong</h2>
+              <div class="seg" id="klMode" style="min-width:200px" hidden>
+                <button type="button" data-km="jual" aria-selected="true">Jual</button>
+                <button type="button" data-km="atur" aria-selected="false">Atur barang</button>
+              </div>
+            </div>
+            <div class="kl-aksi" id="klAksi" hidden>
+              <button class="btn primary" type="button" id="klTambah">+ Tambah barang</button>
+              <button class="btn" type="button" id="klTempelBuka">Tempel dari Excel</button>
+            </div>
+            <label class="cari"><input type="search" id="klCari" placeholder="Cari barang, mis. gula" aria-label="Cari barang" autocomplete="off" enterkeyhint="search"></label>
+            <div class="pilih-cepat" id="klKelompok" hidden></div>
+            <p class="note" id="klInfo" hidden></p>
+            <p class="msg err" id="klMsg" hidden></p>
+            <div class="mgrid" id="klGrid"></div>
+            <div class="tbl-wrap" id="klAtur" hidden>
+              <table class="bahan">
+                <thead><tr><th>Barang</th><th class="r">Harga jual</th><th class="r">Harga beli</th><th class="r">Stok</th><th class="r">Untung / barang</th><th></th></tr></thead>
+                <tbody id="klBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+      <dialog class="dlg" id="klDlg" aria-labelledby="klJudul">
+        <form id="klForm" novalidate>
+          <div><h2 id="klJudul">Tambah barang</h2></div>
+          <label class="field"><span>Nama barang</span><input type="text" id="klNama" maxlength="80" autocomplete="off" placeholder="mis. Gula pasir 1 kg"></label>
+          <div class="kl-dua">
+            <label class="field"><span>Harga jual (Rp)</span><input type="text" inputmode="numeric" class="uang" autocomplete="off" id="klHarga"></label>
+            <label class="field"><span>Harga beli per barang (Rp)</span><input type="text" inputmode="numeric" class="uang" autocomplete="off" id="klBeli" placeholder="boleh kosong"></label>
+            <label class="field"><span>Kelompok</span><input type="text" id="klKel" maxlength="30" autocomplete="off" list="klKelList" placeholder="mis. Sembako"></label>
+            <label class="field"><span>Stok</span><input type="number" min="0" step="1" inputmode="numeric" id="klStok" placeholder="tidak dihitung"></label>
+          </div>
+          <datalist id="klKelList"></datalist>
+          <p class="note" id="klUntung"></p>
+          <p class="msg" id="klDlgMsg" hidden></p>
+          <div class="dlg-aksi"><button class="btn ghost" type="button" id="klHapus" style="margin-right:auto" hidden>Hapus</button><button class="btn" type="button" data-tutup-dlg>Batal</button><button class="btn primary" type="submit" id="klSimpan">Simpan</button></div>
+        </form>
+      </dialog>
+      <dialog class="dlg lebar" id="klTempelDlg" aria-labelledby="klTempelJudul">
+        <form id="klTempelForm" novalidate>
+          <div><h2 id="klTempelJudul">Tempel daftar barang</h2>
+            <p class="note">Urutan kolom: <b>nama, harga jual, harga beli, kelompok, stok</b>. Hanya nama dan harga jual yang wajib. Salin kolomnya dari Excel, atau ketik satu barang per baris, mis. “Gula pasir 1 kg; 18.000; 16.000; Sembako; 10”.</p></div>
+          <textarea class="kl-tempel" id="klTeks" aria-label="Daftar barang" spellcheck="false"></textarea>
+          <p class="msg" id="klTempelMsg" hidden></p>
+          <div class="kl-lihat" id="klLihat" hidden></div>
+          <div class="dlg-aksi"><button class="btn" type="button" data-tutup-dlg>Batal</button><button class="btn primary" type="submit" id="klTempelSimpan" disabled>Simpan</button></div>
+        </form>
+      </dialog>
+    </section>
+
     <!-- BERSAMA: alasan batal transaksi (dipakai di Kasir & Laporan) -->
     <dialog class="dlg" id="batalDlg" aria-labelledby="batalJudul">
       <form id="batalForm" novalidate>
@@ -938,6 +1014,8 @@ body.cart-open .toast{bottom:auto;top:calc(10px + env(safe-area-inset-top, 0px))
         <div class="lap-grid">
           <div class="panel card"><h2>Per hari</h2><p class="note">Ketuk tanggal untuk melihat transaksinya.</p><div class="tbl-wrap"><table class="tabel-hari"><thead><tr><th>Tanggal</th><th class="r">Transaksi</th><th class="r">Omzet</th><th class="r">Laba kotor</th><th style="width:30%"></th></tr></thead><tbody id="lHari"></tbody></table></div></div>
           <div class="panel card"><h2>Jam ramai</h2><p class="note">Makin gelap kotaknya, makin banyak transaksi. Ketuk kotak untuk melihat angkanya.</p><div class="jam-grid" id="lJam"></div><p class="jam-info" id="lJamInfo"></p></div>
+          <div class="panel card" id="lKlPanel" hidden><h2>Kopi &amp; kue dan kelontong</h2><p class="note" id="lKlNote"></p><div class="tbl-wrap"><table><thead><tr><th>Bagian</th><th class="r">Terjual</th><th class="r">Omzet</th><th class="r">Laba kotor</th></tr></thead><tbody id="lKlBagian"></tbody></table></div></div>
+          <div class="panel card" id="lKlTopPanel" hidden><h2>Kelontong terlaris</h2><div class="tbl-wrap"><table><thead><tr><th>Barang</th><th class="r">Terjual</th><th class="r">Omzet</th><th class="r">Laba kotor</th></tr></thead><tbody id="lKlTop"></tbody></table></div></div>
           <div class="panel card"><h2>Menu terlaris</h2><div class="tbl-wrap"><table><thead><tr><th>Menu</th><th class="r">Terjual</th><th class="r">Omzet</th><th class="r">Laba kotor</th></tr></thead><tbody id="lMenu"></tbody></table></div></div>
           <div class="panel card"><h2>Per karyawan</h2><div class="tbl-wrap"><table><thead><tr><th>Nama</th><th class="r">Transaksi</th><th class="r">Omzet</th><th class="r">Diskon diberikan</th></tr></thead><tbody id="lKaryawan"></tbody></table></div></div>
           <div class="panel card"><h2>Per saluran</h2><p class="note">Laba kotor sudah dikurangi potongan aplikasi.</p><div class="tbl-wrap"><table><thead><tr><th>Saluran</th><th class="r">Transaksi</th><th class="r">Omzet</th><th class="r">Potongan</th><th class="r">Laba kotor</th></tr></thead><tbody id="lSaluran"></tbody></table></div></div>
@@ -947,7 +1025,7 @@ body.cart-open .toast{bottom:auto;top:calc(10px + env(safe-area-inset-top, 0px))
           <div class="sub">
             <div>
               <h2>Bonus karyawan</h2>
-              <p class="note">Bonus = <b id="bonusPersenTeks">10</b>% × (laba kotor dari transaksi yang dia catat − target). Laba kotor = omzet setelah diskon − potongan aplikasi ojol − HPP. Target = bagian biaya kedai yang harus tertutup dulu tiap bulan; kosongkan kalau tanpa target.</p>
+              <p class="note">Bonus = <b id="bonusPersenTeks">10</b>% × (laba kotor dari transaksi yang dia catat − target). Laba kotor = omzet setelah diskon − potongan aplikasi ojol − HPP. Penjualan kelontong tidak dihitung. Target = bagian biaya kedai yang harus tertutup dulu tiap bulan; kosongkan kalau tanpa target.</p>
             </div>
             <label class="field" style="width:130px"><span>Persen bonus (%)</span><input type="number" min="0" max="100" step="0.5" id="bonusPersen" value="10"></label>
           </div>
@@ -1525,13 +1603,14 @@ async function segarkanIsi(){
   modeLokal = false; lsSet('hpp-profil', data);
   if(me.role === 'owner'){ if(!ownerSiap) await loadOwner(); } else loadStaff();
   flushQueue(); loadPesanan();
-  if(currentTab === 'kasir'){ loadJual(); loadSaya(); loadQris(); if(!$('sFisik') && !($('sModal') && $('sModal').value)) refreshShift(); }
+  if(currentTab === 'kelontong') loadKl();
+  if(tabJual()){ loadJual(); loadSaya(); loadQris(); if(!$('sFisik') && !($('sModal') && $('sModal').value)) refreshShift(); }
 }
 window.addEventListener('online', () => { if(modeLokal || (me && me.role === 'owner' && !ownerSiap)) setTimeout(segarkan, 1500); });
 setInterval(() => { if(navigator.onLine && me && (modeLokal || (me.role === 'owner' && !ownerSiap))) segarkan(); }, 20000);
 function setAuthMode(mode){
   authMode = mode;
-  document.querySelectorAll('.seg button').forEach(b => b.setAttribute('aria-selected', b.dataset.mode === mode));
+  document.querySelectorAll('.seg [data-mode]').forEach(b => b.setAttribute('aria-selected', b.dataset.mode === mode));
   $('fNama').hidden = mode !== 'daftar';
   $('aHint').hidden = mode !== 'masuk';
   $('aDaftarHint').hidden = mode !== 'daftar';
@@ -1539,7 +1618,7 @@ function setAuthMode(mode){
   $('aPass').autocomplete = mode === 'daftar' ? 'new-password' : 'current-password';
   msg($('aMsg'), 'info', '');
 }
-document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => setAuthMode(b.dataset.mode)));
+document.querySelectorAll('.seg [data-mode]').forEach(b => b.addEventListener('click', () => setAuthMode(b.dataset.mode)));
 $('authForm').addEventListener('submit', async e => {
   e.preventDefault();
   const email = $('aEmail').value.trim(), password = $('aPass').value, m = $('aMsg');
@@ -1596,7 +1675,7 @@ sb.auth.onAuthStateChange((event, session) => {
 });
 
 async function boot(session, lokal){
-  me = null;
+  me = null; kl = []; klSiap = false; klMode = 'jual'; [...cart.keys()].filter(isKl).forEach(k => cart.delete(k));
   if(!session){ pesanan = []; renderSiaga(); aturLayar(); show('screen-auth'); setAuthMode('masuk'); return; }
   show('screen-loading');
   let {data, error} = lokal ? {data: lsGet('hpp-profil', null), error: null} : await sb.from('profiles').select('*').eq('id', session.user.id).maybeSingle();
@@ -1623,10 +1702,10 @@ async function boot(session, lokal){
 
 /* ---------- Tab ---------- */
 const TABS = {
-  owner:[['produk','Menu & HPP'],['bahan','Bahan Baku'],['ringkasan','Ringkasan HPP'],['kasir','Kasir'],['laporan','Laporan'],['biaya','Biaya'],['belanja','Belanja'],['tim','Karyawan']],
-  karyawan:[['kasir','Kasir'],['resep','Resep & Menu'],['belanja','Catat Belanja']],
+  owner:[['produk','Menu & HPP'],['bahan','Bahan Baku'],['ringkasan','Ringkasan HPP'],['kasir','Kasir'],['kelontong','Kelontong'],['laporan','Laporan'],['biaya','Biaya'],['belanja','Belanja'],['tim','Karyawan']],
+  karyawan:[['kasir','Kasir'],['kelontong','Kelontong'],['resep','Resep & Menu'],['belanja','Catat Belanja']],
 };
-const ALL_TABS = ['produk','bahan','ringkasan','kasir','laporan','biaya','resep','belanja','tim'];
+const ALL_TABS = ['produk','bahan','ringkasan','kasir','kelontong','laporan','biaya','resep','belanja','tim'];
 // Ikon menu bawah (HP)
 const ikon = d => `<span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg></span>`;
 const IKON = {
@@ -1634,6 +1713,7 @@ const IKON = {
   resep:'<path d="M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M8 3v3M12 3v3"/>',
   bahan:'<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/>',
   kasir:'<rect x="3" y="10" width="18" height="10" rx="2"/><path d="M7 10V5h10v5M7 15h2M11 15h2M15 15h2"/>',
+  kelontong:'<path d="M4 10v10h16V10"/><path d="M3 10l2-6h14l2 6a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0z"/><path d="M10 20v-5h4v5"/>',
   laporan:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
   ringkasan:'<path d="M5 4h14v16H5z"/><path d="M9 9h6M9 13h6M9 17h3"/>',
   biaya:'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h3"/>',
@@ -1642,7 +1722,7 @@ const IKON = {
   lainnya:'<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>',
 };
 // Di HP hanya 4 tab utama tampil di menu bawah; sisanya di "Lainnya"
-const TAB_UTAMA = { owner:['produk','bahan','kasir','laporan'], karyawan:['kasir','resep','belanja'] };
+const TAB_UTAMA = { owner:['produk','kasir','kelontong','laporan'], karyawan:['kasir','kelontong','resep','belanja'] };
 const LABEL_HP = { produk:'Menu', bahan:'Bahan', ringkasan:'Ringkasan', resep:'Resep', belanja:'Belanja', tim:'Karyawan' };
 function buildTabs(){
   const utama = TAB_UTAMA[me.role] || [], semua = TABS[me.role], lain = semua.filter(([k]) => !utama.includes(k));
@@ -1682,7 +1762,9 @@ function openTab(name){
   if(name === 'belanja'){ renderBelanjaForm(); loadBelanja(); }
   if(name === 'tim') loadTim();
   tutupQris();
-  if(name === 'kasir'){ loadJual(); loadSaya(); refreshShift(); loadQris(); }
+  pindahKeranjang(name);
+  if(tabJual()){ loadJual(); loadSaya(); refreshShift(); loadQris(); }
+  if(name === 'kelontong') loadKl();
   aturLayar();
   if(name === 'laporan') loadLaporan();
   if(name === 'biaya') loadBiaya();
@@ -2467,7 +2549,7 @@ async function loadJual(){
     jual = urutkanJual(j.data); saluran = s.data; lsSet(CKEY, {jual, saluran, at: Date.now()}); setOffline(false);
   }
   if(!salAktif().find(x => x.id === kSaluran)) kSaluran = salAktif()[0].id;
-  [...cart.keys()].forEach(k => { if(!jual.find(x => x.kunci === k)) cart.delete(k); });
+  [...cart.keys()].forEach(k => { if(!isKl(k) && !jual.find(x => x.kunci === k)) cart.delete(k); });
   renderSaluran(); renderGrid(); renderCart();
   if(loadPesanan.pernah) renderPesanan();
   if(me && me.role === 'owner' && !err) renderSalSet();
@@ -2493,6 +2575,7 @@ function urutkanJual(list){
   });
 }
 function renderGrid(){
+  if(currentTab === 'kelontong') renderKl();
   const s = salCur(), list = urutkanJual(jual.filter(j => (!kFilter || j.kategori === kFilter) && cocokCari(j)));
   const banyak = new Set(list.map(kelompokJual)).size > 1;
   let kelompokTadi = null;
@@ -2507,9 +2590,206 @@ function renderGrid(){
     </button>`; }).join('')
     : kCari.trim() ? `<p class="note">Tidak ada menu yang cocok dengan “${esc(kCari.trim())}”.</p>` : `<p class="note">Belum ada menu yang bisa dijual. ${me && me.role === 'owner' ? 'Isi harga jual di tab Menu & HPP.' : 'Minta pemilik mengisi menu dan harga jual.'}</p>`;
 }
+/* =====================================================================
+   KELONTONG (pemilik & karyawan) — barang dagangan selain kopi & kue
+   Keranjang dan pembayaran sama dengan kasir. Kunci barang = "kl:" + id.
+   Harga beli hanya dimuat untuk pemilik dan tidak pernah disimpan di HP.
+   ===================================================================== */
+let kl = [], klCari = '', klKel = '', klMode = 'jual', klEdit = null, klSiap = false;
+const KLKEY = 'hpp-cache-kelontong-v1', KL_LAIN = 'Lainnya';
+const isKl = k => String(k).startsWith('kl:');
+const barang = k => (isKl(k) ? kl : jual).find(x => x.kunci === k);
+const hargaJ = (j, s) => isKl(j.kunci) ? +j.harga : hargaSal(j.harga, s);   // kelontong tidak ikut kenaikan harga ojol
+const adaKl = () => [...cart.keys()].some(isKl);
+const tabJual = () => currentTab === 'kasir' || currentTab === 'kelontong';
+const kelKl = b => (b.kelompok || '').trim() || KL_LAIN;
+const rapiNama = s => String(s || '').trim().replace(/\s+/g, ' ');
+const klUrut = list => [...list].sort((a, b) => { const x = kelKl(a), y = kelKl(b);
+  return (x === y ? 0 : x === KL_LAIN ? 1 : y === KL_LAIN ? -1 : x.localeCompare(y, 'id')) || a.nama.localeCompare(b.nama, 'id', {numeric: true}); });
+/* Satu keranjang untuk dua tab: elemennya dipindah ke tab yang sedang dibuka */
+function pindahKeranjang(name){
+  if(name !== 'kasir' && name !== 'kelontong') return;
+  $(name === 'kasir' ? 'kasirGrid' : 'klKasir').append($('cartPanel'));
+  $('tab-' + name).append($('qrisLayar'), $('opsiDlg'), $('sheetBg'), $('cartBar'));
+  renderCart();
+}
+/* Kelontong hanya dijual langsung: keranjang kosong pindah sendiri ke saluran biasa, yang sudah berisi ditolak */
+function bolehMasuk(k){
+  const s = salCur(); if(!isKl(k) || !s.bayar_aplikasi) return true;
+  const biasa = salAktif().find(x => !x.bayar_aplikasi);
+  if(cart.size || !biasa){ toast(`Pesanan ${s.nama} sedang diisi. Barang kelontong tidak dijual lewat ${s.nama}.`, 'err'); return false; }
+  kSaluran = biasa.id; renderSaluran(); toast(`Saluran diganti ke ${biasa.nama}. Kelontong tidak dijual lewat ${s.nama}.`, 'info');
+  return true;
+}
+async function loadKl(){
+  const pemilik = me.role === 'owner', uidKu = me.id;
+  $('klMode').hidden = !pemilik; if(!pemilik) klMode = 'jual';
+  if(!kl.length) kl = klUrut(lsGet(KLKEY, []));
+  renderKl();
+  try {
+    const [rows, st] = await Promise.all([
+      fetchAll(() => pemilik ? sb.from('kelontong').select('id,nama,kelompok,harga,beli').order('nama').order('id') : sb.from('kelontong_jual').select('kunci,nama,kelompok,harga').order('nama').order('kunci')),
+      fetchAll(() => sb.from('stok_menu').select('kunci,sisa').like('kunci', 'kl:%').order('kunci')).catch(() => null),
+    ]);
+    if(!me || me.id !== uidKu) return;   // keluar atau ganti akun saat data dimuat
+    kl = klUrut(rows.map(r => ({kunci: r.kunci || 'kl:' + r.id, nama: r.nama, kelompok: r.kelompok || '', harga: +r.harga, ...(pemilik ? {id: r.id, beli: r.beli == null ? null : +r.beli} : {})})));
+    lsSet(KLKEY, kl.map(({kunci, nama, kelompok, harga}) => ({kunci, nama, kelompok, harga})));
+    if(st){ [...stokMap.keys()].filter(isKl).forEach(k => stokMap.delete(k)); st.forEach(x => stokMap.set(x.kunci, x.sisa)); }
+    [...cart.keys()].forEach(k => { if(isKl(k) && !barang(k)) cart.delete(k); });
+    klSiap = true; msg($('klMsg'), 'err', '');
+  } catch(err){
+    if(!me || me.id !== uidKu) return;
+    klSiap = false;
+    if(isNetErr(err)) setOffline(true);
+    msg($('klMsg'), 'err', isNetErr(err) ? (kl.length ? '' : 'Daftar barang belum tersimpan di perangkat ini. Sambungkan internet sekali.')
+      : /kelontong|schema cache|does not exist/i.test(err.message || '') ? (pemilik ? 'Tab ini belum aktif. Jalankan file kelontong.sql di Supabase dulu.' : 'Tab ini belum aktif. Minta pemilik menjalankan kelontong.sql.') : 'Gagal memuat barang: ' + terjemah(err));
+  }
+  renderKl(); renderCart();
+}
+function renderKl(){
+  const pemilik = me && me.role === 'owner', atur = pemilik && klMode === 'atur';
+  pilihSeg($('klMode'), $('klMode').querySelector(`[data-km="${atur ? 'atur' : 'jual'}"]`));
+  $('klAksi').hidden = !atur; $('klGrid').hidden = atur; $('klAtur').hidden = !atur;
+  $('klTambah').disabled = $('klTempelBuka').disabled = !klSiap;
+  const kels = [...new Set(kl.map(kelKl))];
+  if(klKel && !kels.includes(klKel)) klKel = '';
+  $('klKelompok').hidden = kels.length < 2;
+  $('klKelompok').innerHTML = ['', ...kels].map(k => `<button type="button" data-kel="${esc(k)}" aria-pressed="${k === klKel}">${k ? esc(k) : 'Semua'}</button>`).join('');
+  const kata = klCari.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const list = kl.filter(b => (!klKel || kelKl(b) === klKel) && kata.every(w => b.nama.toLowerCase().includes(w)));
+  const tanpa = pemilik ? kl.filter(b => b.id && b.beli == null).length : 0;
+  $('klInfo').hidden = !(atur && kl.length);
+  $('klInfo').textContent = `${kl.length} barang.` + (tanpa ? ` ${tanpa} belum punya harga beli, jadi untungnya belum diketahui.` : '');
+  const kosong = kl.length ? `Tidak ada barang yang cocok${klCari.trim() ? ` dengan “${esc(klCari.trim())}”` : ''}.`
+    : !klSiap ? '' : pemilik ? 'Belum ada barang. Buka <b>Atur barang</b>, lalu tambah satu per satu atau tempel daftar dari Excel.' : 'Belum ada barang. Minta pemilik mengisi daftarnya.';
+  if(atur){
+    $('klBody').innerHTML = list.length ? list.map(b => { const u = b.beli == null ? null : b.harga - b.beli, st = stokMap.get(b.kunci);
+      return `<tr class="brow"><td><b>${esc(b.nama)}</b><div class="note">${esc(kelKl(b))}</div></td>
+      <td class="r num" data-l="Harga jual">${rp(b.harga)}</td><td class="r num" data-l="Harga beli">${b.beli == null ? '–' : rp(b.beli)}</td>
+      <td class="r num" data-l="Stok"${st === 0 ? ' style="color:var(--bad);font-weight:600"' : ''}>${st == null ? '–' : st === 0 ? 'Habis' : st}</td>
+      <td class="r num" data-l="Untung / barang"${u != null && u < 0 ? ' style="color:var(--bad)"' : ''}>${u == null ? '<span class="muted">belum diketahui</span>' : `${rp(u)} (${pct(u / b.harga)})`}</td>
+      <td><button class="btn small" type="button" data-kl-edit="${esc(b.kunci)}" aria-label="Edit ${esc(b.nama)}"${klSiap ? '' : ' disabled'}>Edit</button></td></tr>`; }).join('')
+      : kosong ? `<tr><td colspan="6" class="empty">${kosong}</td></tr>` : '';
+    return;
+  }
+  const banyak = new Set(list.map(kelKl)).size > 1; let tadi = null;
+  $('klGrid').innerHTML = list.length ? list.map(b => {
+    const k = kelKl(b), judul = banyak && k !== tadi ? `<div class="mgrup" role="presentation">${esc(k)}</div>` : ''; tadi = k;
+    const q = cart.get(b.kunci) || 0, ada = stokMap.has(b.kunci), sisa = stokSisa(b.kunci);
+    return `${judul}<button type="button" class="mbtn kl" data-k="${esc(b.kunci)}" ${sisa <= 0 ? `disabled title="${q ? 'Stok sudah di keranjang semua' : 'Stok habis'}"` : ''}>
+      ${q ? `<span class="q">${q}</span>` : ''}<span class="n">${esc(b.nama)}</span><span class="p num">${rp(b.harga)}</span>
+      ${ada ? `<span class="stok ${sisa <= 0 ? 'nol' : ''}">${stokMap.get(b.kunci) === 0 ? 'Habis' : 'Sisa ' + Math.max(sisa, 0)}</span>` : ''}</button>`; }).join('')
+    : kosong ? `<p class="note" style="grid-column:1/-1">${kosong}</p>` : '';
+}
+$('klKeKasir').addEventListener('click', () => openTab('kasir'));
+$('klMode').addEventListener('click', e => { const b = e.target.closest('[data-km]'); if(b){ klMode = b.dataset.km; renderKl(); } });
+$('klKelompok').addEventListener('click', e => { const b = e.target.closest('[data-kel]'); if(b){ klKel = b.dataset.kel; renderKl(); } });
+$('klCari').addEventListener('input', e => { klCari = e.target.value; renderKl(); });
+$('klCari').addEventListener('keydown', e => {
+  if(e.key !== 'Enter') return; e.preventDefault();
+  const bs = klMode === 'jual' ? [...$('klGrid').querySelectorAll('[data-k]:not([disabled])')] : [];
+  if(bs.length === 1){ bs[0].click(); e.target.select(); }
+});
+/* Tambah / ubah satu barang (pemilik) */
+function klUntung(){
+  const h = num($('klHarga').value), b = num($('klBeli').value), el = $('klUntung');
+  el.style.color = h && b > h ? 'var(--bad)' : '';
+  el.textContent = !b ? 'Kalau beli 1 dus isi 40, harga belinya dibagi 40 dulu. Kosong = untung belum diketahui.'
+    : !h ? '' : b > h ? `Rugi ${rp(b - h)} per barang. Periksa harganya.` : `Untung ${rp(h - b)} per barang (${pct((h - b) / h)}).`;
+}
+['klHarga','klBeli'].forEach(id => $(id).addEventListener('input', klUntung));
+function klBuka(b){
+  const st = b && stokMap.has(b.kunci) ? stokMap.get(b.kunci) : null;
+  klEdit = {b, stok: st};
+  $('klJudul').textContent = b ? 'Ubah barang' : 'Tambah barang'; $('klHapus').hidden = !b;
+  $('klNama').value = b ? b.nama : ''; $('klHarga').value = b ? fmtU(b.harga) : ''; $('klBeli').value = b ? fmtU(b.beli) : '';
+  $('klKel').value = b ? b.kelompok : (klKel === KL_LAIN ? '' : klKel); $('klStok').value = st == null ? '' : st;
+  $('klKelList').innerHTML = [...new Set(kl.map(kelKl))].filter(k => k !== KL_LAIN).map(k => `<option value="${esc(k)}">`).join('');
+  msg($('klDlgMsg'), 'info', ''); klUntung(); $('klDlg').showModal(); if(!b) $('klNama').focus();
+}
+$('klTambah').addEventListener('click', () => klBuka(null));
+$('klBody').addEventListener('click', e => { const x = e.target.closest('[data-kl-edit]'), b = x && barang(x.dataset.klEdit); if(b) klBuka(b); });
+const samaNama = (a, b) => rapiNama(a).toLowerCase() === rapiNama(b).toLowerCase();
+$('klForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const m = $('klDlgMsg'), {b, stok} = klEdit, nama = rapiNama($('klNama').value), harga = num($('klHarga').value), beli = num($('klBeli').value), sTeks = $('klStok').value.trim();
+  if(!nama){ msg(m, 'err', 'Isi nama barang.'); $('klNama').focus(); return; }
+  if(!(harga > 0)){ msg(m, 'err', 'Isi harga jual.'); $('klHarga').focus(); return; }
+  if($('klStok').validity.badInput || (sTeks && !/^\d{1,6}$/.test(sTeks))){ msg(m, 'err', 'Stok harus angka bulat, mis. 12.'); $('klStok').focus(); return; }
+  if(kl.some(x => samaNama(x.nama, nama) && (!b || x.id !== b.id))){ msg(m, 'err', 'Barang dengan nama ini sudah ada.'); $('klNama').focus(); return; }
+  const id = b ? b.id : uid(), kunci = 'kl:' + id, baruStok = sTeks === '' ? null : +sTeks;
+  $('klSimpan').disabled = true;
+  try {
+    const r = await sb.from('kelontong').upsert({id, nama, kelompok: rapiNama($('klKel').value) || null, harga, beli: beli > 0 ? beli : null, updated_at: new Date().toISOString()});
+    if(r.error) throw r.error;
+    // Stok hanya ditulis kalau diubah, supaya penjualan yang terjadi saat jendela ini terbuka tidak tertimpa
+    if(baruStok !== stok){
+      const s = baruStok == null ? await sb.from('stok_menu').delete().eq('kunci', kunci) : await sb.from('stok_menu').upsert({kunci, sisa: baruStok, updated_at: new Date().toISOString()});
+      if(s.error) toast('Barang tersimpan, tapi stoknya belum: ' + terjemah(s.error), 'err');
+    }
+    $('klDlg').close(); await loadKl(); if(!$('toast').classList.contains('err') || $('toast').hidden) toast(`✓ ${nama} disimpan`, 'ok');
+  } catch(err){ msg(m, 'err', 'Belum tersimpan: ' + terjemah(err)); }
+  finally { $('klSimpan').disabled = false; }
+});
+$('klHapus').addEventListener('click', async () => {
+  const b = klEdit.b; if(!b || !confirm(`Hapus ${b.nama} dari daftar kelontong? Penjualan yang sudah tercatat tetap ada di laporan.`)) return;
+  const {error} = await sb.from('kelontong').delete().eq('id', b.id);
+  if(error){ msg($('klDlgMsg'), 'err', terjemah(error)); return; }
+  $('klDlg').close(); await loadKl(); toast(`${b.nama} dihapus`, 'info');
+});
+/* Tempel daftar dari Excel: tab, titik koma, koma, atau "nama harga" */
+function bacaHarga(s){
+  s = String(s || '').replace(/rp|idr|\s/gi, '').replace(/^\.|,-$|\.-$/g, '');
+  s = s.replace(/[.,]\d{1,2}$/, '');
+  return /^\d+$/.test(s) || /^\d{1,3}([.,]\d{3})+$/.test(s) ? +s.replace(/[.,]/g, '') : NaN;
+}
+function bacaTempel(teks){
+  const hasil = new Map(), salah = [];
+  teks.split(/\r?\n/).forEach((baris, i) => {
+    if(!baris.trim()) return;
+    let k;
+    if(baris.includes('\t')) k = baris.split('\t');
+    else if(baris.includes(';')) k = baris.split(';');
+    else if(/,\s/.test(baris)) k = baris.split(/,\s+/);
+    else if(/^[^,]*[^\d,],/.test(baris)) k = baris.split(',');
+    else { const m = baris.trim().match(/^(.*\S)\s+((?:rp\.?\s*)?[\d.,]+)$/i); k = m ? m.slice(1) : [baris]; }
+    k = k.map(x => x.trim().replace(/^"(.*)"$/, '$1').replace(/""/g, '"').trim());
+    if(!hasil.size && !salah.length && /nama|barang|harga/i.test(k[0]) && !/\d/.test(k.slice(1).join(''))) return;   // baris judul
+    const nama = rapiNama(k[0]).slice(0, 80), harga = bacaHarga(k[1]), beli = k[2] ? bacaHarga(k[2]) : null, stok = k[4] ? bacaHarga(k[4]) : null;
+    const tolak = !nama ? 'nama kosong' : !k[1] ? 'harga jual belum ada' : !(harga >= 100) ? `harga jual “${k[1]}” tidak terbaca` : beli !== null && !(beli > 0) ? `harga beli “${k[2]}” tidak terbaca` : stok !== null && !(stok >= 0 && stok < 1e6) ? `stok “${k[4]}” tidak terbaca` : '';
+    if(tolak){ salah.push(`Baris ${i + 1}: ${tolak}`); return; }
+    hasil.set(nama.toLowerCase(), {nama, harga, beli, kelompok: rapiNama(k[3]).slice(0, 30), stok, lama: kl.find(x => samaNama(x.nama, nama))});
+  });
+  return {baris: [...hasil.values()], salah};
+}
+function klPratinjau(){
+  const {baris, salah} = bacaTempel($('klTeks').value), ubah = baris.filter(x => x.lama).length;
+  $('klTempelSimpan').disabled = !baris.length; $('klTempelSimpan').textContent = baris.length ? `Simpan ${baris.length} barang` : 'Simpan';
+  msg($('klTempelMsg'), salah.length ? 'err' : 'info', !baris.length && !salah.length ? '' : [baris.length ? `${baris.length - ubah} barang baru, ${ubah} diperbarui.` : '', salah.length ? `${salah.length} baris dilewati. ${salah.slice(0, 4).join('. ')}${salah.length > 4 ? '…' : '.'}` : ''].filter(Boolean).join(' '));
+  $('klLihat').hidden = !baris.length;
+  $('klLihat').innerHTML = `<table><thead><tr><th>Nama</th><th class="r">Jual</th><th class="r">Beli</th><th>Kelompok</th><th class="r">Stok</th></tr></thead><tbody>${baris.map(x => `<tr><td>${esc(x.nama)}${x.lama ? ' <span class="muted">(sudah ada)</span>' : ''}</td><td class="r num">${rp(x.harga)}</td><td class="r num"${x.beli > x.harga ? ' style="color:var(--bad)"' : ''}>${x.beli ? rp(x.beli) : '–'}</td><td>${esc(x.kelompok || '–')}</td><td class="r num">${x.stok == null ? '–' : x.stok}</td></tr>`).join('')}</tbody></table>`;
+}
+$('klTempelBuka').addEventListener('click', () => { $('klTeks').value = ''; klPratinjau(); $('klTempelDlg').showModal(); $('klTeks').focus(); });
+$('klTeks').addEventListener('input', klPratinjau);
+$('klTempelForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const {baris} = bacaTempel($('klTeks').value); if(!baris.length) return;
+  const now = new Date().toISOString();
+  // Kolom yang kosong tidak menghapus data lama
+  const rows = baris.map(x => ({id: x.lama ? x.lama.id : uid(), nama: x.nama, harga: x.harga, beli: x.beli || (x.lama ? x.lama.beli : null), kelompok: x.kelompok || (x.lama && x.lama.kelompok) || null, updated_at: now}));
+  const stok = baris.map((x, i) => ({kunci: 'kl:' + rows[i].id, sisa: x.stok, updated_at: now})).filter(x => x.sisa != null);
+  $('klTempelSimpan').disabled = true;
+  try {
+    const r = await sb.from('kelontong').upsert(rows); if(r.error) throw r.error;
+    const s = stok.length ? await sb.from('stok_menu').upsert(stok) : {};
+    $('klTempelDlg').close(); await loadKl();
+    if(s.error) toast('Barang tersimpan, tapi stoknya belum: ' + terjemah(s.error), 'err'); else toast(`✓ ${rows.length} barang disimpan`, 'ok');
+  } catch(err){ msg($('klTempelMsg'), 'err', 'Belum tersimpan: ' + terjemah(err)); $('klTempelSimpan').disabled = false; }
+});
+
 function hitungCart(){
   const s = salCur();
-  const items = [...cart.entries()].map(([k,q]) => { const j = jual.find(x => x.kunci === k); return j ? {j, q, h: hargaSal(j.harga, s)} : null; }).filter(Boolean);
+  const items = [...cart.entries()].map(([k,q]) => { const j = barang(k); return j ? {j, q, h: hargaJ(j, s)} : null; }).filter(Boolean);
   const sub = items.reduce((a,x) => a + x.q * x.h, 0), dv = num($('kDiskon').value);
   let disk = kDiskonMode === 'pct' ? Math.round(sub * Math.min(dv, 100) / 100) : dv;
   disk = Math.max(0, Math.min(disk, sub));
@@ -2521,7 +2801,7 @@ function renderCart(){
       <div><div class="n">${esc(x.j.nama)}</div><div class="s num">${rp(x.h)} × ${x.q}</div></div>
       <div class="qty"><button type="button" data-dec="${esc(x.j.kunci)}" aria-label="Kurangi">−</button><b class="num">${x.q}</b><button type="button" data-inc="${esc(x.j.kunci)}" aria-label="Tambah">+</button></div>
       <b class="num">${rp(x.q * x.h)}</b></div>`).join('')
-    : `<p class="note">Ketuk menu untuk menambahkan pesanan.</p>`;
+    : `<p class="note">Ketuk ${currentTab === 'kelontong' ? 'barang' : 'menu'} untuk menambahkan pesanan.</p>`;
   $('cartSub').textContent = rp(c.sub);
   $('cartDiskRow').hidden = !c.disk; $('cartDisk').textContent = '− ' + rp(c.disk);
   $('cartTotal').textContent = rp(c.total);
@@ -2574,43 +2854,47 @@ function updateKembali(total){
   if(show){ const k = bayar - t; $('kKembali').textContent = k >= 0 ? rp(k) : 'Kurang ' + rp(-k); $('kKembali').style.color = k >= 0 ? 'var(--good)' : 'var(--bad)'; }
 }
 const pilihSeg = (box, b) => box.querySelectorAll('button').forEach(x => x.setAttribute('aria-selected', x === b));
-$('menuGrid').addEventListener('click', e => {
+const gridAktif = () => $(currentTab === 'kelontong' ? 'klGrid' : 'menuGrid');
+['menuGrid','klGrid'].forEach(g => $(g).addEventListener('click', e => {
   if(tahanDipakai){ tahanDipakai = false; return; }   // baru saja ditahan: pilihan sudah dibuka
   const b = e.target.closest('[data-k]'); if(!b || b.disabled) return;
-  if(stokSisa(b.dataset.k) <= 0){ toast('Stok menu ini sudah habis', 'err'); return; }
+  if(stokSisa(b.dataset.k) <= 0){ toast('Stoknya sudah habis', 'err'); return; }
   const k = b.dataset.k;
+  if(!bolehMasuk(k)) return;
   cart.set(k, (cart.get(k) || 0) + 1);
   msg($('kMsg'), 'info', ''); renderGrid(); renderCart();
   // Tanda ketukan masuk: angka melompat kecil + getar sangat pendek (kalau HP mendukung)
-  const baru = [...$('menuGrid').querySelectorAll('[data-k]')].find(x => x.dataset.k === k);
+  const baru = [...gridAktif().querySelectorAll('[data-k]')].find(x => x.dataset.k === k);
   if(baru){ baru.classList.add('ketuk'); const q = baru.querySelector('.q'); if(q) q.classList.add('pop'); }
   if(navigator.vibrate && !(navigator.userActivation && !navigator.userActivation.hasBeenActive)) try { navigator.vibrate(12); } catch(err){}
-});
+}));
 /* Tahan tombol menu (atau klik kanan) = pilih jumlah + catatan */
 let tahanTimer = null, tahanDipakai = false, tahanXY = null, opsiK = null, opsiN = 1;
 const OPSI_CEPAT = {Kopi: ['Es sedikit', 'Tanpa es', 'Gula sedikit', 'Tanpa gula', 'Dibungkus'], Kue: ['Dipanaskan', 'Dibungkus']};
 function bukaOpsi(k){
-  const j = jual.find(x => x.kunci === k); if(!j) return;
+  const j = barang(k); if(!j) return;
   tahanDipakai = true; opsiK = k; opsiN = 1;
-  $('opsiJudul').textContent = j.nama; $('opsiHarga').textContent = rp(hargaSal(j.harga, salCur())) + (stokMap.has(k) ? ` · sisa ${Math.max(stokSisa(k), 0)}` : '');
+  $('opsiJudul').textContent = j.nama; $('opsiHarga').textContent = rp(hargaJ(j, salCur())) + (stokMap.has(k) ? ` · sisa ${Math.max(stokSisa(k), 0)}` : '');
   $('opsiJml').textContent = '1'; $('opsiCatatan').value = ''; msg($('opsiMsg'), 'info', '');
-  $('opsiCepat').innerHTML = (OPSI_CEPAT[j.kategori] || OPSI_CEPAT.Kopi).map(x => `<button type="button" data-opsi="${esc(x)}" aria-pressed="false">${esc(x)}</button>`).join('');
+  $('opsiCepat').innerHTML = (isKl(k) ? [] : OPSI_CEPAT[j.kategori] || OPSI_CEPAT.Kopi).map(x => `<button type="button" data-opsi="${esc(x)}" aria-pressed="false">${esc(x)}</button>`).join('');
   if(navigator.vibrate && !(navigator.userActivation && !navigator.userActivation.hasBeenActive)) try { navigator.vibrate(20); } catch(err){}
   $('opsiDlg').showModal();
 }
 const lepasTahan = () => { clearTimeout(tahanTimer); tahanTimer = null; };
-$('menuGrid').addEventListener('pointerdown', e => {
+['menuGrid','klGrid'].forEach(g => {
+$(g).addEventListener('pointerdown', e => {
   const b = e.target.closest('[data-k]'); tahanDipakai = false; lepasTahan();
   if(!b || b.disabled || e.button > 0) return;
   tahanXY = [e.clientX, e.clientY];
   tahanTimer = setTimeout(() => bukaOpsi(b.dataset.k), 500);
 });
-$('menuGrid').addEventListener('pointermove', e => { if(tahanTimer && tahanXY && Math.hypot(e.clientX - tahanXY[0], e.clientY - tahanXY[1]) > 10) lepasTahan(); });
-['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => $('menuGrid').addEventListener(ev, lepasTahan));
-$('menuGrid').addEventListener('contextmenu', e => {
+$(g).addEventListener('pointermove', e => { if(tahanTimer && tahanXY && Math.hypot(e.clientX - tahanXY[0], e.clientY - tahanXY[1]) > 10) lepasTahan(); });
+['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => $(g).addEventListener(ev, lepasTahan));
+$(g).addEventListener('contextmenu', e => {
   const b = e.target.closest('[data-k]'); if(!b) return;
   e.preventDefault(); if(b.disabled) return;
   lepasTahan(); if(!$('opsiDlg').open) bukaOpsi(b.dataset.k);
+});
 });
 $('opsiForm').addEventListener('click', e => {
   const d = e.target.closest('[data-opsi-jml]'), c = e.target.closest('[data-opsi]');
@@ -2619,16 +2903,17 @@ $('opsiForm').addEventListener('click', e => {
 });
 $('opsiForm').addEventListener('submit', e => {
   e.preventDefault();
-  const k = opsiK, j = jual.find(x => x.kunci === k); if(!j) return;
+  const k = opsiK, j = barang(k); if(!j) return;
   const sisa = stokSisa(k);
-  if(opsiN > sisa){ msg($('opsiMsg'), 'err', sisa > 0 ? `Stok tinggal ${sisa}.` : 'Stok menu ini sudah habis.'); return; }
+  if(opsiN > sisa){ msg($('opsiMsg'), 'err', sisa > 0 ? `Stok tinggal ${sisa}.` : 'Stoknya sudah habis.'); return; }
+  if(!bolehMasuk(k)){ $('opsiDlg').close(); tahanDipakai = false; return; }
   cart.set(k, (cart.get(k) || 0) + opsiN);
   const catat = [...$('opsiCepat').querySelectorAll('[aria-pressed="true"]')].map(x => x.dataset.opsi.toLowerCase());
   const lain = $('opsiCatatan').value.trim(); if(lain) catat.push(lain);
   if(catat.length){ const c = $('kCatatan'); c.value = (c.value.trim() ? c.value.trim() + '; ' : '') + `${opsiN}× ${j.nama}: ${catat.join(', ')}`; $('kExtra').open = true; }
   $('opsiDlg').close(); tahanDipakai = false;
   msg($('kMsg'), 'info', ''); renderGrid(); renderCart();
-  const baru = [...$('menuGrid').querySelectorAll('[data-k]')].find(x => x.dataset.k === k);
+  const baru = [...gridAktif().querySelectorAll('[data-k]')].find(x => x.dataset.k === k);
   if(baru){ baru.classList.add('ketuk'); const q = baru.querySelector('.q'); if(q) q.classList.add('pop'); }
 });
 $('kCari').addEventListener('input', e => { kCari = e.target.value; renderGrid(); });
@@ -2639,13 +2924,16 @@ $('kCari').addEventListener('keydown', e => {
 });
 $('cartList').addEventListener('click', e => {
   const inc = e.target.closest('[data-inc]'), dec = e.target.closest('[data-dec]');
-  if(inc){ if(stokSisa(inc.dataset.inc) <= 0){ toast('Stok menu ini tinggal ' + stokMap.get(inc.dataset.inc), 'err'); return; } cart.set(inc.dataset.inc, cart.get(inc.dataset.inc) + 1); }
+  if(inc){ if(stokSisa(inc.dataset.inc) <= 0){ toast('Stoknya tinggal ' + stokMap.get(inc.dataset.inc), 'err'); return; } cart.set(inc.dataset.inc, cart.get(inc.dataset.inc) + 1); }
   else if(dec){ const q = cart.get(dec.dataset.dec) - 1; if(q > 0) cart.set(dec.dataset.dec, q); else cart.delete(dec.dataset.dec); }
   else return;
   renderGrid(); renderCart();
 });
 $('kFilter').addEventListener('click', e => { const b = e.target.closest('[data-kf]'); if(!b) return; kFilter = b.dataset.kf; pilihSeg($('kFilter'), b); renderGrid(); });
-$('kSaluran').addEventListener('click', e => { const b = e.target.closest('[data-s]'); if(!b) return; kSaluran = b.dataset.s; renderSaluran(); renderGrid(); renderCart(); });
+$('kSaluran').addEventListener('click', e => { const b = e.target.closest('[data-s]'); if(!b) return;
+  const tuju = salAktif().find(s => s.id === b.dataset.s);
+  if(tuju && tuju.bayar_aplikasi && adaKl()){ toast(`Ada barang kelontong di keranjang, jadi tidak bisa lewat ${tuju.nama}.`, 'err'); return; }
+  kSaluran = b.dataset.s; renderSaluran(); renderGrid(); renderCart(); });
 $('kMetode').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if(!b) return; kMetode = b.dataset.m; pilihSeg($('kMetode'), b); updateKembali(); });
 $('kDiskonMode').addEventListener('click', e => { const b = e.target.closest('[data-dm]'); if(!b) return; kDiskonMode = b.dataset.dm; pilihSeg($('kDiskonMode'), b); renderCart(); });
 $('kDiskon').addEventListener('input', renderCart);
@@ -2755,7 +3043,7 @@ let bunyiDiam = new Set();   // id pesanan yang bunyinya didiamkan
 const pesananBerbunyi = () => pesanan.filter(x => x.status === 'menunggu' && !bunyiDiam.has(x.id));
 function ulangBunyi(){
   if(!me || !pesananBerbunyi().length) return;
-  if(me.role === 'owner' && currentTab !== 'kasir') return;
+  if(me.role === 'owner' && !tabJual()) return;
   bunyi(); if(navigator.vibrate && !(navigator.userActivation && !navigator.userActivation.hasBeenActive)) try { navigator.vibrate([250, 120, 250]); } catch(e){}
 }
 setInterval(ulangBunyi, 8000);
@@ -2811,7 +3099,7 @@ async function loadPesanan(){
   const lewat = lw && !lw.error && lw.data || [];
   $('pesananLewatJml').hidden = !lewat.length; $('pesananLewatJml').textContent = lewat.length + ' tidak terjawab';
   msg($('pesananLewat'), 'err', lewat.length ? `Tidak sempat dijawab hari ini (dibatalkan otomatis): ${lewat.map(x => `${x.kode} ${x.nama} ${jam(x.created_at)}`).join(', ')}` : '');
-  if(!st.error){ const lama = JSON.stringify([...stokMap]); stokMap = new Map((st.data || []).map(x => [x.kunci, x.sisa])); if(lama !== JSON.stringify([...stokMap]) && currentTab === 'kasir') renderGrid(); }
+  if(!st.error){ const lama = JSON.stringify([...stokMap]); stokMap = new Map((st.data || []).map(x => [x.kunci, x.sisa])); if(lama !== JSON.stringify([...stokMap]) && tabJual()) renderGrid(); }
   habisSet = new Set((h.data || []).filter(x => x.tanggal === hariIni()).map(x => x.kunci));
   const baru = pesanan.filter(x => x.status === 'menunggu' && !sudahBunyi.has(x.id));
   if(baru.length && sudahBunyi.size + baru.length > 0 && loadPesanan.pernah){ bunyi(); toast(`🔔 Pesanan online baru: ${baru.map(x => x.kode + ' ' + x.nama).join(', ')}`, 'info'); }
@@ -2955,6 +3243,7 @@ $('pesananPanel').addEventListener('click', async e => {
 $('kSimpan').addEventListener('click', async () => {
   const m = $('kMsg'), c = hitungCart(), s = salCur();
   if(!c.items.length){ msg(m,'err','Pesanan masih kosong.'); return; }
+  if(s.bayar_aplikasi && adaKl()){ msg(m,'err',`Barang kelontong tidak dijual lewat ${s.nama}. Ganti saluran di tab Kasir atau keluarkan barangnya.`); return; }
   const metode = s.bayar_aplikasi ? 'Aplikasi' : kMetode;
   const payload = {p_metode: metode, p_items: c.items.map(x => ({kunci: x.j.kunci, qty: x.q, nama: x.j.nama})),
     p_catatan: $('kCatatan').value.trim() || null, p_saluran: s.id, p_diskon: c.disk, p_client_id: uid(), p_waktu: new Date().toISOString()};
@@ -3006,7 +3295,7 @@ async function flushQueue(force){
     }
   } finally { sendingQ = false; }
   renderAntrian();
-  if(sent && currentTab === 'kasir'){ msg($('kMsg'),'ok',`${sent} transaksi tertunda berhasil dikirim.`); loadSaya(); refreshShift(); }
+  if(sent && tabJual()){ msg($('kMsg'),'ok',`${sent} transaksi tertunda berhasil dikirim.`); loadSaya(); refreshShift(); }
 }
 function renderAntrian(){
   const el = $('kAntrian'), q = myQueue();
@@ -3020,7 +3309,7 @@ $('kAntrian').addEventListener('click', e => {
   const h = e.target.closest('[data-hapus-q]');
   if(h && confirm('Hapus transaksi tertunda ini? Transaksi tidak akan tercatat.')){ qSet(qGet().filter(x => x.payload.p_client_id !== h.dataset.hapusQ)); renderAntrian(); }
 });
-window.addEventListener('online', () => { setOffline(false); flushQueue(); if(currentTab === 'kasir'){ loadJual(); refreshShift(); } });
+window.addEventListener('online', () => { setOffline(false); flushQueue(); if(currentTab === 'kelontong') loadKl(); if(tabJual()){ loadJual(); refreshShift(); } });
 window.addEventListener('offline', () => setOffline(true));
 setInterval(() => flushQueue(), 30000);
 
@@ -3081,6 +3370,7 @@ async function refreshShift(){
     el.innerHTML = isNetErr(error) ? `<p class="note">Status kasir tidak bisa dimuat saat offline. Transaksi tetap bisa dicatat.</p>` : `<p class="msg err">${esc(terjemah(error))}. Pastikan fitur-lanjutan.sql sudah dijalankan.</p>`;
     return;
   }
+  $('klShift').hidden = !!data;
   if(!data){
     el.innerHTML = `<div class="shift-line"><div class="info"><b>Kasir belum dibuka</b><span class="note">Hitung uang di laci, isi modal awal, lalu buka.</span></div>
       <div class="shift-form"><input type="text" inputmode="numeric" class="uang" autocomplete="off" id="sModal" placeholder="Modal awal (Rp)" aria-label="Modal awal di laci" style="width:160px"><button class="btn primary" type="button" id="sBuka">Buka kasir</button></div></div>`;
@@ -3206,7 +3496,7 @@ async function loadLaporan(){
   msg($('lMsg'),'info','Memuat laporan…');
   try {
     const [trx, by, sh, kas] = await Promise.all([
-      fetchAll(() => sb.from('penjualan').select('*,profiles(nama),penjualan_item(nama,qty,harga,hpp)').gte('tanggal', dari).lte('tanggal', sampai).order('waktu', {ascending:false})),
+      fetchAll(() => sb.from('penjualan').select('*,profiles(nama),penjualan_item(*)').gte('tanggal', dari).lte('tanggal', sampai).order('waktu', {ascending:false})),
       fetchAll(() => sb.from('biaya').select('nilai').gte('tanggal', dari).lte('tanggal', sampai)),
       fetchAll(() => sb.from('shift').select('*, profiles(nama)').gte('dibuka_pada', dari + 'T00:00:00+08:00').lte('dibuka_pada', sampai + 'T23:59:59+08:00').order('dibuka_pada', {ascending:false})).catch(() => null),
       fetchAll(() => sb.from('kas_gerak').select('*').gte('waktu', dari + 'T00:00:00+08:00').lte('waktu', sampai + 'T23:59:59.999+08:00').order('waktu', {ascending:false})).catch(() => null),
@@ -3219,6 +3509,27 @@ async function loadLaporan(){
     await muatBonusSetelan();
     renderBonus(trx.filter(t => !t.batal), dari, sampai);
   } catch(err){ msg($('lMsg'),'err','Gagal memuat laporan: ' + terjemah(err) + '. Pastikan penjualan.sql dan fitur-lanjutan.sql sudah dijalankan.'); }
+}
+/* Pisahkan satu transaksi: kopi & kue / kelontong. Diskon dibagi menurut nilai belanja masing-masing.
+   Potongan aplikasi juga, tapi kelontong memang tidak dijual lewat ojol. */
+const itemKl = i => i.kategori === 'Kelontong';
+function belah(t){
+  const its = t.penjualan_item || [], kl = its.filter(itemKl), S = (a, f) => a.reduce((s, i) => s + f(i), 0), nilai = i => i.qty * +i.harga;
+  if(!kl.length) return {menu: {o: +t.total, h: +t.total_hpp, k: +(t.komisi || 0), q: S(its, i => i.qty)}, kl: null};
+  const sub = S(its, nilai), o = Math.round(+t.total * (sub ? S(kl, nilai) / sub : 1)), h = S(kl, i => i.qty * +i.hpp), k = +t.total ? Math.round(+(t.komisi || 0) * o / +t.total) : 0;
+  return {kl: {o, h, k, q: S(kl, i => i.qty)},
+    menu: kl.length === its.length ? null : {o: +t.total - o, h: +t.total_hpp - h, k: +(t.komisi || 0) - k, q: S(its, i => i.qty) - S(kl, i => i.qty)}};
+}
+function renderLaporanKl(ok){
+  const jml = {menu: {o:0,h:0,k:0,q:0}, kl: {o:0,h:0,k:0,q:0}}, top = new Map(); let tanpa = 0;
+  ok.forEach(t => { const b = belah(t); ['menu','kl'].forEach(x => { if(b[x]) ['o','h','k','q'].forEach(f => { jml[x][f] += b[x][f]; }); });
+    (t.penjualan_item || []).filter(itemKl).forEach(i => { const x = top.get(i.nama) || {q:0,o:0,k:0,tanpa:0}, o = i.qty * +i.harga; x.q += i.qty; x.o += o;
+      if(i.tanpa_modal){ x.tanpa += i.qty; tanpa += o; } else x.k += o - i.qty * +i.hpp; top.set(i.nama, x); }); });
+  $('lKlPanel').hidden = $('lKlTopPanel').hidden = !top.size;
+  $('lKlNote').textContent = 'Diskon dibagi menurut nilai belanja masing-masing.' + (tanpa ? ` Kelontong senilai ${rp(tanpa)} terjual tanpa harga beli, jadi labanya dihitung 0.` : '');
+  $('lKlBagian').innerHTML = [['Kopi & kue', jml.menu], ['Kelontong', jml.kl]].map(([n, x]) => { const l = x.o - x.k - x.h;
+    return `<tr><td>${esc(n)}</td><td class="r num">${x.q}</td><td class="r num">${rp(x.o)}</td><td class="r num"${l < 0 ? ' style="color:var(--bad)"' : ''}>${rp(l)}${x.o ? `<div class="note">${pct(l / x.o)}</div>` : ''}</td></tr>`; }).join('');
+  $('lKlTop').innerHTML = [...top.entries()].sort((a, b) => b[1].q - a[1].q).map(([n, x]) => `<tr><td>${esc(n)}</td><td class="r num">${x.q}</td><td class="r num">${rp(x.o)}</td><td class="r num"${x.k < 0 ? ' style="color:var(--bad)"' : ''}>${x.tanpa === x.q ? '<span class="muted">belum tahu</span>' : rp(x.k)}${x.tanpa && x.tanpa !== x.q ? `<div class="note">${x.tanpa} tanpa harga beli</div>` : ''}</td></tr>`).join('');
 }
 function renderLaporan(trx, by, sh, dari, sampai){
   const ok = trx.filter(t => !t.batal), S = (arr, f) => arr.reduce((s,x) => s + +f(x), 0);
@@ -3241,11 +3552,11 @@ function renderLaporan(trx, by, sh, dari, sampai){
   trxHari = null; lapOmzet = omzet; lapRentang = [dari, sampai];
   $('lHari').innerHTML = hari.length ? hari.map(h => `<tr data-hari="${h.d}" tabindex="0" aria-selected="false"><td style="white-space:nowrap">${tgl(h.d)}</td><td class="r num">${h.n}</td><td class="r num">${rp(h.o)}</td><td class="r num">${rp(h.k)}</td><td><div class="hbar" style="width:${h.o/maxO*100}%"></div></td></tr>`).join('') : `<tr><td colspan="5" class="empty">Belum ada penjualan.</td></tr>`;
 
-  renderJam(ok);
+  renderJam(ok); renderLaporanKl(ok);
   $('lTiles').children[1].insertAdjacentHTML('beforeend', '<div class="s" id="lBanding"></div>');
 
   const menu = new Map();
-  ok.forEach(t => (t.penjualan_item || []).forEach(i => { const x = menu.get(i.nama) || {q:0,o:0,k:0}; x.q += i.qty; x.o += i.qty * +i.harga; x.k += i.qty * (+i.harga - +i.hpp); menu.set(i.nama, x); }));
+  ok.forEach(t => (t.penjualan_item || []).filter(i => !itemKl(i)).forEach(i => { const x = menu.get(i.nama) || {q:0,o:0,k:0}; x.q += i.qty; x.o += i.qty * +i.harga; x.k += i.qty * (+i.harga - +i.hpp); menu.set(i.nama, x); }));
   const menus = [...menu.entries()].sort((a,b) => b[1].q - a[1].q);
   $('lMenu').innerHTML = menus.length ? menus.map(([n,x]) => `<tr><td>${esc(n)}</td><td class="r num">${x.q}</td><td class="r num">${rp(x.o)}</td><td class="r num" style="color:${x.k<0?'var(--bad)':'inherit'}">${rp(x.k)}</td></tr>`).join('') + `<tr><td colspan="4" class="note">Laba kotor per menu belum dikurangi diskon dan potongan aplikasi.</td></tr>` : `<tr><td colspan="4" class="empty">–</td></tr>`;
 
@@ -3415,8 +3726,9 @@ function renderBonus(ok, dari, sampai){
   const per = new Map();
   ok.forEach(t => {
     if(!t.dibuat_oleh || ownerIds.has(t.dibuat_oleh)) return;
+    const m = belah(t).menu; if(!m) return;   // kelontong tidak ikut bonus
     const x = per.get(t.dibuat_oleh) || {c:0, o:0, h:0, k:0};
-    x.c++; x.o += +t.total; x.h += +t.total_hpp; x.k += +(t.komisi || 0); per.set(t.dibuat_oleh, x);
+    x.c++; x.o += m.o; x.h += m.h; x.k += m.k; per.set(t.dibuat_oleh, x);
   });
   // Semua karyawan aktif tampil walau belum ada penjualan
   bonusTim.filter(p => p.role === 'karyawan' && p.aktif).forEach(p => { if(!per.has(p.id)) per.set(p.id, {c:0, o:0, h:0, k:0}); });
@@ -3433,7 +3745,7 @@ function renderBonus(ok, dari, sampai){
   $('bonusBody').innerHTML = baris.length ? baris.join('') + `<tr><td colspan="7" style="text-align:right"><b>Total bonus</b></td><td class="r num"><b>${rp(totalBonus)}</b></td></tr>`
     : `<tr><td colspan="8" class="empty">Belum ada karyawan. Tambahkan di tab Karyawan.</td></tr>`;
   $('bonusCatatan').textContent = (satuBulan ? 'Periode satu bulan: target dipakai penuh.' : `Periode ${Math.round(faktor * hariBulan)} hari: target bulanan disesuaikan (${pct(faktor)}).`) +
-    ' Transaksi yang dibatalkan dan transaksi pemilik tidak dihitung. Pastikan setiap karyawan memakai akunnya sendiri saat jaga kasir.';
+    ' Kelontong, transaksi yang dibatalkan, dan transaksi pemilik tidak dihitung. Pastikan setiap karyawan memakai akunnya sendiri saat jaga kasir.';
 }
 $('bonusPersen').addEventListener('input', e => { bonusSetelan.persen = num(e.target.value); renderBonus(); simpanBonusSetelan(); });
 $('bonusBody').addEventListener('change', e => {
