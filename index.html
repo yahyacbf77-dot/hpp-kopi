@@ -587,6 +587,17 @@ body.cart-open .toast{bottom:auto;top:calc(10px + env(safe-area-inset-top, 0px))
 .cari input{width:100%;font-size:16px;padding:10px 12px;min-height:44px}
 .mbtn{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .mbtn.kl{border-left:4px solid var(--muted)}
+/* Struk: kertas thermal 58 mm, selalu putih walau tampilan gelap */
+.struk{align-self:center;width:58mm;max-width:100%;max-height:46vh;overflow:auto;background:#fff;color:#111;border:1px solid var(--line);border-radius:4px;padding:5mm 4mm;font:12px/1.45 var(--f-body);font-variant-numeric:tabular-nums}
+.struk .tengah{text-align:center}
+.struk .toko{font-weight:700;font-size:14px}
+.struk hr{border:0;border-top:1px dashed #777;margin:7px 0}
+.struk .b{display:flex;justify-content:space-between;gap:8px}
+.struk .b>:last-child{white-space:nowrap}
+.struk .it{margin-bottom:3px;overflow-wrap:anywhere}
+.struk .jml{font-weight:700;font-size:14px}
+.selesai-kartu .btn{padding:11px 18px;margin-top:4px}
+.aksi-trx{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
 /* Kelontong */
 .kl-aksi{display:flex;flex-wrap:wrap;gap:8px}
 .kl-dua{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -976,6 +987,17 @@ dialog.dlg.lebar{width:min(620px,calc(100vw - 24px))}
       </dialog>
     </section>
 
+    <!-- BERSAMA: struk -->
+    <dialog class="dlg" id="strukDlg" aria-labelledby="strukJudul">
+      <form id="strukForm" novalidate>
+        <div class="sub"><h2 id="strukJudul">Struk</h2><button class="btn ghost" type="button" data-tutup-dlg aria-label="Tutup struk">✕</button></div>
+        <div class="struk" id="strukKertas" tabindex="0" role="region" aria-label="Isi struk"></div>
+        <label class="field"><span>Nomor WhatsApp pelanggan (boleh kosong, lalu pilih kontak di WhatsApp)</span><input type="text" inputmode="tel" id="strukHp" maxlength="20" autocomplete="off" placeholder="mis. 0812 3456 7890"></label>
+        <p class="msg" id="strukMsg" hidden></p>
+        <button class="btn primary" type="submit" style="padding:12px">Buka WhatsApp</button>
+      </form>
+    </dialog>
+
     <!-- BERSAMA: alasan batal transaksi (dipakai di Kasir & Laporan) -->
     <dialog class="dlg" id="batalDlg" aria-labelledby="batalJudul">
       <form id="batalForm" novalidate>
@@ -1157,6 +1179,7 @@ dialog.dlg.lebar{width:min(620px,calc(100vw - 24px))}
       <b id="slJudul"></b>
       <span class="selesai-total" id="slTotal"></span>
       <span class="selesai-kembali" id="slKembali" hidden></span>
+      <button class="btn" type="button" id="slStruk">Struk</button>
       <span class="note">Ketuk untuk lanjut</span>
     </div>
   </div>
@@ -1191,7 +1214,7 @@ const sb = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY)
   const asli = proto.then, gagal = pesan => ({data:null, error:{message:pesan}, count:null, status:0, statusText:''});
   proto.then = function(ok, tolak){
     if(!navigator.onLine) return Promise.resolve(gagal('Failed to fetch (offline)')).then(ok, tolak);
-    const baca = this.method === 'GET' || this.method === 'HEAD' || /\/rpc\/(catat_penjualan|penjualan_saya|shift_saya)$/.test(String(this.url && this.url.pathname || ''));
+    const baca = this.method === 'GET' || this.method === 'HEAD' || /\/rpc\/(catat_penjualan|penjualan_saya|shift_saya|struk_transaksi)$/.test(String(this.url && this.url.pathname || ''));
     if(!baca) return asli.call(this, ok, tolak);
     let jam;
     const batas = new Promise(r => { jam = setTimeout(() => r(gagal('Failed to fetch (timeout)')), 12000); });
@@ -2828,14 +2851,15 @@ function aturTema(t){
 aturTema(document.documentElement.dataset.tema || '');
 $('temaBtn').addEventListener('click', () => { const u = ['', 'terang', 'gelap'], t = document.documentElement.dataset.tema || ''; aturTema(u[(u.indexOf(t) + 1) % 3]); });
 /* Layar "Tersimpan": total dan kembalian tampil besar sebentar, ketuk untuk menutup lebih cepat */
-function tandaSelesai(judul, total, kembali, offline){
+function tandaSelesai(judul, total, kembali, offline, struk){
+  strukAkhir = struk;
   const el = $('selesai');
   $('slJudul').textContent = judul; $('slTotal').textContent = rp(total);
   $('slKembali').hidden = !(kembali > 0); $('slKembali').textContent = 'Kembalian ' + rp(kembali);
   el.classList.toggle('offline', !!offline); el.hidden = false;
-  clearTimeout(tandaSelesai._t); tandaSelesai._t = setTimeout(() => { el.hidden = true; }, kembali > 0 || offline ? 4000 : 1500);
+  clearTimeout(tandaSelesai._t); tandaSelesai._t = setTimeout(() => { el.hidden = true; }, kembali > 0 || offline ? 4000 : 3000);
 }
-$('selesai').addEventListener('click', () => { clearTimeout(tandaSelesai._t); $('selesai').hidden = true; });
+$('selesai').addEventListener('click', e => { clearTimeout(tandaSelesai._t); $('selesai').hidden = true; if(e.target.closest('#slStruk') && strukAkhir) tampilStruk(strukAkhir); });
 function toast(text, type){
   const t = $('toast'); t.className = 'toast ' + (type || 'ok'); t.textContent = text; t.hidden = false;
   clearTimeout(toast._t); toast._t = setTimeout(() => { t.hidden = true; }, 4500);
@@ -3249,6 +3273,8 @@ $('kSimpan').addEventListener('click', async () => {
     p_catatan: $('kCatatan').value.trim() || null, p_saluran: s.id, p_diskon: c.disk, p_client_id: uid(), p_waktu: new Date().toISOString()};
   const info = {total: c.total, rincian: c.items.map(x => x.q + '× ' + x.j.nama).join(', '), saluran: s.nama, metode};
   const bayar = num($('kBayar').value), kembaliRp = metode === 'Tunai' && bayar >= c.total ? bayar - c.total : 0, kembali = kembaliRp ? ` · Kembalian ${rp(kembaliRp)}` : '';
+  const struk = {cid: payload.p_client_id, waktu: payload.p_waktu, metode, saluran: s.nama, kasir: me.nama || '', subtotal: c.sub, diskon: c.disk, total: c.total,
+    items: c.items.map(x => ({nama: x.j.nama, qty: x.q, harga: x.h})), ...(kembaliRp || (metode === 'Tunai' && bayar === c.total) ? {bayar, kembali: kembaliRp} : {})};
   const reset = () => { cart.clear(); $('kCatatan').value = ''; $('kBayar').value = ''; $('kDiskon').value = ''; $('kExtra').open = false; renderGrid(); renderCart(); bukaSheet(false); };
   $('kSimpan').disabled = true;
   try {
@@ -3257,7 +3283,10 @@ $('kSimpan').addEventListener('click', async () => {
     const {data, error} = await sb.rpc('catat_penjualan', payload);
     if(error) throw error;
     msg(m,'ok',`Tersimpan (#${data.id}) · ${s.nama} · ${metode} ${rp(data.total)}${kembali}`);
-    tandaSelesai('Transaksi tersimpan', data.total, kembaliRp);
+    struk.id = data.id; simpanStruk(struk);
+    tandaSelesai('Transaksi tersimpan', data.total, kembaliRp, false, struk);
+    // Harga berubah sesaat sebelum disimpan: angka resmi dari database yang dipakai
+    if(+data.total !== c.total){ hapusStruk(data.id); strukAkhir = {id: data.id}; }
     // Pesanan online yang dibayar di kasir -> selesai
     if(pesananAktif && (payload.p_catatan || '').includes(pesananAktif.kode)){ await ubahPesanan(pesananAktif.id, {status:'selesai', penjualan_id: data.id}); loadPesanan(); }
     pesananAktif = null;
@@ -3270,10 +3299,71 @@ $('kSimpan').addEventListener('click', async () => {
       pesananAktif = null;
       kurangiStokLokal(c.items);
       msg(m,'info',`Internet putus. Transaksi ${rp(c.total)} disimpan di HP dan dikirim otomatis saat online.${kembali}`);
-      tandaSelesai('Disimpan di HP, dikirim saat online', c.total, kembaliRp, true);
+      simpanStruk(struk);
+      tandaSelesai('Disimpan di HP, dikirim saat online', c.total, kembaliRp, true, struk);
       reset(); renderAntrian(); setOffline(true);
     } else { msg(m,'err',terjemah(err)); $('kSimpan').disabled = false; }
   }
+});
+
+/* ---------- Struk ----------
+   Struk yang dibuat di perangkat ini disimpan 2 hari (termasuk uang diterima & kembalian, yang tidak ada di database).
+   Selain itu isinya diambil lewat struk.sql. Nomor WhatsApp pelanggan tidak pernah disimpan. */
+const TOKO = {nama: 'YA Coffee & Cake', alamat: 'Jl. Tanjung Dako, Palu (depan gilingan daging)', hp: '0851-8617-1117', penutup: 'Terima kasih, sampai jumpa lagi!'};
+const SKEY = 'hpp-struk-v1';
+let strukAkhir = null, strukBuka = null;
+const strukSemua = () => lsGet(SKEY, []).filter(x => Date.now() - new Date(x.waktu) < 2 * 864e5);
+function simpanStruk(s){ lsSet(SKEY, [...strukSemua().filter(x => x.cid !== s.cid), s].slice(-150)); }
+function hapusStruk(id){ lsSet(SKEY, strukSemua().filter(x => x.id !== id)); }
+// Transaksi offline sudah terkirim: beri nomor. Total berbeda (harga berubah) = pakai data dari database saja
+function nomoriStruk(cid, id, total){ lsSet(SKEY, strukSemua().filter(x => x.cid !== cid || x.total === total).map(x => x.cid === cid ? {...x, id} : x)); }
+const strukTgl = w => new Date(w).toLocaleDateString('id-ID', {day: '2-digit', month: '2-digit', year: 'numeric'}) + ' ' + jam(w);
+const angka = n => Math.round(+n || 0).toLocaleString('id-ID');
+function strukHtml(s){
+  const b = (l, r, k) => `<div class="b${k ? ' ' + k : ''}"><span>${esc(l)}</span><span>${esc(r)}</span></div>`;
+  return `<div class="tengah"><div class="toko">${esc(TOKO.nama)}</div>${esc(TOKO.alamat)}<br>WA ${esc(TOKO.hp)}</div><hr>
+    ${b(strukTgl(s.waktu), s.id ? 'No. ' + s.id : '')}${b('Kasir: ' + (s.kasir || '–'), s.saluran || '')}<hr>
+    ${s.items.map(i => `<div class="it">${esc(i.nama)}${b(`${i.qty} x ${angka(i.harga)}`, angka(i.qty * i.harga))}</div>`).join('')}<hr>
+    ${+s.diskon ? b('Subtotal', angka(s.subtotal)) + b('Diskon', '-' + angka(s.diskon)) : ''}${b('TOTAL', rp(s.total), 'jml')}
+    ${s.bayar ? b('Tunai', angka(s.bayar)) + b('Kembali', angka(s.kembali)) : b('Bayar', s.metode === 'Aplikasi' ? 'lewat ' + s.saluran : s.metode)}<hr>
+    <div class="tengah">${esc(TOKO.penutup)}</div>`;
+}
+function strukTeks(s){
+  return [`*${TOKO.nama}*`, TOKO.alamat, '', `${strukTgl(s.waktu)}${s.id ? ' · No. ' + s.id : ''}`, '',
+    ...s.items.map(i => `${i.qty}× ${i.nama} — ${rp(i.qty * i.harga)}`), '',
+    ...(+s.diskon ? [`Subtotal: ${rp(s.subtotal)}`, `Diskon: −${rp(s.diskon)}`] : []), `*Total: ${rp(s.total)}*`,
+    s.bayar ? `Tunai ${rp(s.bayar)}, kembali ${rp(s.kembali)}` : `Bayar: ${s.metode === 'Aplikasi' ? 'lewat ' + s.saluran : s.metode}`, '', TOKO.penutup].join('\n');
+}
+async function tampilStruk(s){
+  // Struk offline bisa saja sudah mendapat nomor sejak layar "Tersimpan" muncul
+  const lokal = strukSemua().find(x => s.id ? x.id === s.id : x.cid === s.cid);
+  let isi = lokal || (s.items ? s : null);
+  strukBuka = null; $('strukHp').value = ''; msg($('strukMsg'), 'info', '');
+  if(!isi){
+    const {data, error} = await sb.rpc('struk_transaksi', {p_id: s.id});
+    if(error || !data){
+      toast(!error ? 'Struk ini tidak ditemukan.' : isNetErr(error) ? 'Struk ini butuh internet untuk dibuka.'
+        : /struk_transaksi|schema cache|could not find/i.test(error.message || '') ? 'Struk ini dibuat di perangkat lain. Untuk membukanya di sini, pemilik perlu menjalankan struk.sql di Supabase.' : terjemah(error), 'err');
+      return;
+    }
+    isi = data;
+  }
+  strukBuka = isi; $('strukKertas').innerHTML = strukHtml(isi);
+  if(!$('strukDlg').open) $('strukDlg').showModal();
+  $('strukKertas').scrollTop = 0;
+}
+// 0812… / 812… / +62 812… -> 62812…
+function nomorWa(v){
+  let d = v.replace(/\D/g, '');
+  if(d.startsWith('0')) d = '62' + d.slice(1); else if(d.startsWith('8')) d = '62' + d;
+  return /^628\d{7,12}$/.test(d) ? d : '';
+}
+$('strukForm').addEventListener('submit', e => {
+  e.preventDefault(); if(!strukBuka) return;
+  const v = $('strukHp').value.trim(), no = v ? nomorWa(v) : '';
+  if(v && !no){ msg($('strukMsg'), 'err', 'Nomor WhatsApp belum benar. Contoh: 0812 3456 7890.'); $('strukHp').focus(); return; }
+  msg($('strukMsg'), 'info', 'WhatsApp dibuka. Tekan kirim di sana.');
+  window.open(`https://wa.me/${no}?text=${encodeURIComponent(strukTeks(strukBuka))}`, '_blank', 'noopener');
 });
 
 /* ---------- Antrian transaksi offline ---------- */
@@ -3287,11 +3377,11 @@ async function flushQueue(force){
   sendingQ = true; let sent = 0;
   try {
     for(const item of mine){
-      const {error} = await sb.rpc('catat_penjualan', item.payload);
+      const {data, error} = await sb.rpc('catat_penjualan', item.payload);
       if(error && isNetErr(error)) break;
       const cur = qGet(), id = item.payload.p_client_id;
       if(error && !/client_id_uq|duplicate key/i.test(error.message || '')){ const it = cur.find(x => x.payload.p_client_id === id); if(it) it.error = terjemah(error); qSet(cur); }
-      else { qSet(cur.filter(x => x.payload.p_client_id !== id)); sent++; }
+      else { qSet(cur.filter(x => x.payload.p_client_id !== id)); sent++; if(data && data.id) nomoriStruk(id, data.id, +data.total); }
     }
   } finally { sendingQ = false; }
   renderAntrian();
@@ -3327,7 +3417,7 @@ async function loadSaya(){
     per.map(x => `<div class="stat"><b class="num">${rp(sum(x.rows))}</b><span>${x.mt} (${x.rows.length})</span></div>`).join('');
   $('sayaBody').innerHTML = data.length ? data.map(r => `<tr class="${r.batal?'void':''}">
       <td class="num k-waktu">${jam(r.waktu)}</td><td class="k-rinci">${esc(r.rincian || '')}${+r.diskon ? `<div class="note">diskon ${rp(r.diskon)}</div>` : ''}</td><td class="k-info">${esc(r.saluran || '')}</td><td class="k-info">${r.metode}</td><td class="r num k-total">${rp(r.total)}</td>
-      <td class="k-aksi" style="text-align:right">${r.batal ? tandaBatal(r) : `<button class="btn small" type="button" data-batal-trx="${r.id}" data-batal-ket="${esc((r.rincian || '') + ' · ' + rp(r.total))}">Batalkan</button>`}</td></tr>`).join('')
+      <td class="k-aksi" style="text-align:right">${r.batal ? tandaBatal(r) : `<div class="aksi-trx"><button class="btn small" type="button" data-struk="${r.id}">Struk</button><button class="btn small" type="button" data-batal-trx="${r.id}" data-batal-ket="${esc((r.rincian || '') + ' · ' + rp(r.total))}">Batalkan</button></div>`}</td></tr>`).join('')
     : `<tr><td colspan="6" class="empty">Belum ada transaksi hari ini.</td></tr>`;
 }
 const tandaBatal = r => `<span class="chip bad" style="text-decoration:none">Batal</span>${r.alasan_batal ? `<div class="note" style="max-width:200px;margin-left:auto">${esc(r.alasan_batal)}${r.dibatalkan_nama ? ' · oleh ' + esc(r.dibatalkan_nama) : ''}</div>` : ''}`;
@@ -3360,7 +3450,7 @@ $('batalForm').addEventListener('submit', async e => {
   if(error){ msg($('batalMsg'), 'err', /schema cache|could not find/i.test(error.message || '') ? 'Pemilik perlu menjalankan kasir-lanjutan.sql di Supabase dulu.' : terjemah(error)); return; }
   batalAktif = null; $('batalDlg').close(); toast(`Transaksi #${id} dibatalkan`, 'info'); after(); refreshShift(); loadPesanan();
 });
-$('sayaBody').addEventListener('click', e => { const b = e.target.closest('[data-batal-trx]'); if(b) batalkanTrx(b.dataset.batalTrx, loadSaya, b.dataset.batalKet); });
+$('sayaBody').addEventListener('click', e => { const st = e.target.closest('[data-struk]'); if(st){ tampilStruk({id: +st.dataset.struk}); return; } const b = e.target.closest('[data-batal-trx]'); if(b) batalkanTrx(b.dataset.batalTrx, loadSaya, b.dataset.batalKet); });
 
 /* ---------- Buka / tutup kasir ---------- */
 async function refreshShift(){
